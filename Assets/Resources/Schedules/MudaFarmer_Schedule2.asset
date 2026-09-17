@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   scheduleName: MudaFarmer Schedule
   scheduleDescription: Farmer 3 - Agricultural work schedule
-  spawnHour: 8
+  spawnHour: 5
   homeObjectTag: NPCTarget
   homeObjectName: Tempat8
   homePosition: {x: 12, y: -5}

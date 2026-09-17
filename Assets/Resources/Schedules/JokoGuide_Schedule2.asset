@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   scheduleName: Joko Guide Schedule
   scheduleDescription: Village guide who leads travelers to Desa Krandon
-  spawnHour: 8
+  spawnHour: 5
   homeObjectTag: NPCTarget
   homeObjectName: Tempat9
   homePosition: {x: -8, y: 0}

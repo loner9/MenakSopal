@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenakSopal.Cutscenes.CutsceneData
   cutsceneID: MbokAnger
   description: 
-  triggerFlag: mbr_cutscene
+  triggerFlag: 
   requiredFlags: []
   steps: []
   canSkip: 0

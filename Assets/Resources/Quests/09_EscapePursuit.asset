@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 09_EscapePursuit
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
   questID: escape_krandon_pursuit
-  questTitle: Flight from Justice
+  questTitle: Pengejaran
   questDescription: Berlarilah dan hindari kejaran!
   questType: 0
   questLevel: 9
@@ -22,14 +22,9 @@ MonoBehaviour:
   - mbok_randa_angry
   flagsOnStart:
   - chase_sequence_active
-  flagsToRemoveOnStart: []
   flagsOnComplete:
   - reached_river_escape
-  flagsToRemoveOnComplete:
-  - chase_sequence_active
-  - mbok_randa_angry
   flagsOnFail: []
-  flagsToRemoveOnFail: []
   prerequisiteQuestIDs: []
   unlocksQuestIDs: []
   isChainQuest: 0
@@ -41,7 +36,6 @@ MonoBehaviour:
     isOptional: 0
     requiredFlags: []
     flagToSetOnComplete: chase_sequence_active
-    flagsToRemoveOnComplete: []
     targetNPC: 
     targetItem: 
     targetAmount: 1
@@ -56,7 +50,6 @@ MonoBehaviour:
     isOptional: 0
     requiredFlags: []
     flagToSetOnComplete: 
-    flagsToRemoveOnComplete: []
     targetNPC: 
     targetItem: 
     targetAmount: 1

@@ -20,7 +20,8 @@ MonoBehaviour:
       mengalir tadi malam. Mungkin itu pertanda keberuntungan akan datang.
     availableTimesOfDay: 0100000000000000
     isRepeatable: 0
-    requiredFlags: []
+    requiredFlags:
+    - r_ayu_first
     flagsToAdd: []
     flagsToRemove: []
     hasChoices: 0
@@ -34,7 +35,7 @@ MonoBehaviour:
     availableTimesOfDay: 0200000000000000
     isRepeatable: 0
     requiredFlags:
-    - dam_construction_started
+    - r_ayu_dam
     flagsToAdd: []
     flagsToRemove: []
     hasChoices: 1
@@ -85,18 +86,56 @@ MonoBehaviour:
     isImportantDialogue: 0
     pauseAfterDialogue: 0
   - speakerName: Raden Ayu Saraswati
-    dialogueText: Anakku telah beranjak dewasa hari ini. Bukan karena dia memecahkan
-      masalah, tapi karena dia belajar menghadapi konsekuensi dari pilihannya.
-    availableTimesOfDay: 000000000100000003000000
+    dialogueText: ini juga kesalahanku juga mbok, ki...
+    availableTimesOfDay: 0100000000000000
     isRepeatable: 0
     requiredFlags:
-    - story_completed
+    - back_to_padepokan
     flagsToAdd: []
     flagsToRemove: []
     hasChoices: 0
     choices: []
     conversationBubbleSprite: {fileID: 0}
-    isImportantDialogue: 1
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
+  - speakerName: Raden Ayu Saraswati
+    dialogueText: aku lalai mengawasi Menak Sopal
+    availableTimesOfDay: 0100000000000000
+    isRepeatable: 0
+    requiredFlags:
+    - back_to_padepokan
+    flagsToAdd: []
+    flagsToRemove: []
+    hasChoices: 0
+    choices: []
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
+  - speakerName: Raden Ayu Saraswati
+    dialogueText: karena ke-naif-annya, ia merenggut hal yang berarti bagimu mbok...
+    availableTimesOfDay: 0100000000000000
+    isRepeatable: 0
+    requiredFlags:
+    - back_to_padepokan
+    flagsToAdd: []
+    flagsToRemove: []
+    hasChoices: 0
+    choices: []
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
+  - speakerName: Raden Ayu Saraswati
+    dialogueText: Tolong maafkanlah Menak Sopal mbok..
+    availableTimesOfDay: 0100000000000000
+    isRepeatable: 0
+    requiredFlags:
+    - back_to_padepokan
+    flagsToAdd: []
+    flagsToRemove: []
+    hasChoices: 0
+    choices: []
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
     pauseAfterDialogue: 0
   greetings:
   - speakerName: Raden Ayu Saraswati

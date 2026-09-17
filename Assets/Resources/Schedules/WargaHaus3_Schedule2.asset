@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   scheduleName: WargaHaus3 Schedule
   scheduleDescription: Sequence di kali
-  spawnHour: 8
+  spawnHour: 5
   homeObjectTag: NPCTarget
   homeObjectName: Tempat7
   homePosition: {x: -1, y: -8}

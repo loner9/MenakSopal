@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 07_WitnessDamSuccess
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
   questID: witness_dam_success
-  questTitle: Waters of Life
+  questTitle: Kesuksesan Bendungan
   questDescription: Lihat bagaimana efek dari pembangunan dam oleh masyarakat sekitar
     padepokan
   questType: 0
@@ -22,34 +22,16 @@ MonoBehaviour:
   requiredFlags:
   - spirit_pact_complete
   flagsOnStart:
+  - penjaga_spawn
   - witnessing_dam_success_active
-  flagsToRemoveOnStart: []
   flagsOnComplete:
   - dam_construction_complete
   - village_water_restored
-  flagsToRemoveOnComplete:
-  - witnessing_dam_success_active
   flagsOnFail: []
-  flagsToRemoveOnFail: []
   prerequisiteQuestIDs: []
   unlocksQuestIDs: []
   isChainQuest: 0
   objectives:
-  - objectiveID: check_village_well
-    description: Pastikan air di sumur telah diisi oleh warga
-    type: 2
-    isCompleted: 0
-    isOptional: 0
-    requiredFlags: []
-    flagToSetOnComplete: 
-    flagsToRemoveOnComplete: []
-    targetNPC: 
-    targetItem: 
-    targetAmount: 1
-    currentAmount: 0
-    targetLocation: VillageWell
-    timeDelay: 0
-    showProgress: 1
   - objectiveID: speak_with_farmers
     description: Lihat bagaimana air membantu kebun warga sekitar
     type: 0
@@ -57,7 +39,6 @@ MonoBehaviour:
     isOptional: 0
     requiredFlags: []
     flagToSetOnComplete: 
-    flagsToRemoveOnComplete: []
     targetNPC: pak_tani
     targetItem: 
     targetAmount: 1

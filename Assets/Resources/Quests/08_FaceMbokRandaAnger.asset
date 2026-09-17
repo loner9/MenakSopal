@@ -21,16 +21,12 @@ MonoBehaviour:
   requiredFlags:
   - elephant_sacrifice_complete
   flagsOnStart:
-  - penjaga_spawn
   - facing_mbok_randa_active
-  flagsToRemoveOnStart: []
+  - penjaga_spawn
   flagsOnComplete:
   - mbok_randa_angry
   - truth_exposed
-  flagsToRemoveOnComplete:
-  - facing_mbok_randa_active
   flagsOnFail: []
-  flagsToRemoveOnFail: []
   prerequisiteQuestIDs: []
   unlocksQuestIDs: []
   isChainQuest: 0
@@ -42,27 +38,11 @@ MonoBehaviour:
     isOptional: 0
     requiredFlags: []
     flagToSetOnComplete: mbr_cutscene
-    flagsToRemoveOnComplete: []
     targetNPC: 
     targetItem: 
     targetAmount: 1
     currentAmount: 0
     targetLocation: Padepokan
-    timeDelay: 0
-    showProgress: 1
-  - objectiveID: face_confrontation
-    description: Jelaskan hal hal kepada Mbok Randa
-    type: 0
-    isCompleted: 0
-    isOptional: 0
-    requiredFlags: []
-    flagToSetOnComplete: elephant_sacrifice_revealed
-    flagsToRemoveOnComplete: []
-    targetNPC: mbok_randa_krandon
-    targetItem: 
-    targetAmount: 1
-    currentAmount: 0
-    targetLocation: 
     timeDelay: 0
     showProgress: 1
   rewards: []

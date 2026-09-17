@@ -182,7 +182,7 @@ MonoBehaviour:
     isImportantDialogue: 0
     pauseAfterDialogue: 0
   - speakerName: Mbok Randa Krandon
-    dialogueText: Sudah lebih dari satu bulan berlalu, dan Gajahku belum juga dikembalikan!!!
+    dialogueText: Hei, kau, kau pasti Menak Sopal kan?!
     availableTimesOfDay: 0000000001000000
     isRepeatable: 0
     requiredFlags:
@@ -215,11 +215,12 @@ MonoBehaviour:
     isImportantDialogue: 0
     pauseAfterDialogue: 0
   - speakerName: Mbok Randa Krandon
-    dialogueText: Dasar bocah B******n!!!
+    dialogueText: Sudah hampir satu bulan, kembalikan Gajah putihku sekarang juga!!
     availableTimesOfDay: 0000000001000000
     isRepeatable: 0
     requiredFlags:
     - mbok_randa_angry
+    - menak_menjawab
     flagsToAdd: []
     flagsToRemove: []
     hasChoices: 0
@@ -248,11 +249,38 @@ MonoBehaviour:
     isImportantDialogue: 0
     pauseAfterDialogue: 0
   - speakerName: Mbok Randa Krandon
-    dialogueText: Ki Ageng!!, dimana murid badungmu itu berada!!!
+    dialogueText: APA!!!, omong kosong macam apa itu!!!
     availableTimesOfDay: 0000000001000000
     isRepeatable: 0
     requiredFlags:
-    - mbok_in_padepokan
+    - menak_minta_maaf
+    flagsToAdd: []
+    flagsToRemove: []
+    hasChoices: 0
+    choices: []
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
+  - speakerName: Mbok Randa Krandon
+    dialogueText: pengawal!!, segera tangkap dan hajar dia!!!
+    availableTimesOfDay: 0000000001000000
+    isRepeatable: 0
+    requiredFlags:
+    - menak_minta_maaf
+    flagsToAdd:
+    - chase_sequence
+    flagsToRemove: []
+    hasChoices: 0
+    choices: []
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
+  - speakerName: Mbok Randa Krandon
+    dialogueText: Bagaimana, apa kau berhasil menangkap anak itu tadi?
+    availableTimesOfDay: 0000000001000000
+    isRepeatable: 0
+    requiredFlags:
+    - after_chase
     flagsToAdd: []
     flagsToRemove: []
     hasChoices: 0
@@ -281,11 +309,46 @@ MonoBehaviour:
     isImportantDialogue: 0
     pauseAfterDialogue: 0
   - speakerName: Mbok Randa Krandon
-    dialogueText: Aku ingin menghukum murid badungmu itu, Menak Sopal!!!
+    dialogueText: Hmm, begitu. Tunggulah disini sembari terus mencarinya.
+    availableTimesOfDay: 0000000001000000
+    isRepeatable: 0
+    requiredFlags:
+    - after_chase
+    - pengawal_answer
+    flagsToAdd: []
+    flagsToRemove: []
+    hasChoices: 0
+    choices:
+    - choiceText: 
+      requiredFlags: []
+      availableTimesOfDay: 
+      isRepeatable: 0
+      flagsToAdd: []
+      flagsToRemove: []
+      targetDialogueIndex: 6
+      response:
+        speakerName: 
+        responseText: 
+        conversationBubbleSprite: {fileID: 0}
+        pauseAfterResponse: 0
+        continueToNext: 0
+        nextDialogueIndex: 0
+      questToStart: 
+      questToComplete: 
+      objectiveToComplete: 
+      questForObjective: 
+      isImportantChoice: 0
+      choiceColor: {r: 0, g: 0, b: 0, a: 0}
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
+  - speakerName: Mbok Randa Krandon
+    dialogueText: Aku ingin mencari pertanggungg-jawaban dan kejelasan atas gajah
+      putihku!!!
     availableTimesOfDay: 0100000000000000
     isRepeatable: 0
     requiredFlags:
-    - mbok_in_padepokan_a
+    - back_to_padepokan
     flagsToAdd: []
     flagsToRemove: []
     hasChoices: 0
@@ -314,11 +377,79 @@ MonoBehaviour:
     isImportantDialogue: 0
     pauseAfterDialogue: 0
   - speakerName: Mbok Randa Krandon
-    dialogueText: Itu dia bocah badung itu, pengawal tangkap dia!!!
-    availableTimesOfDay: 0000000001000000
+    dialogueText: Jadi memang benar apa yang dikatan Menak Sopal tadi
+    availableTimesOfDay: 0100000000000000
     isRepeatable: 0
     requiredFlags:
-    - menak_in_padepokan
+    - mbok_accept
+    flagsToAdd: []
+    flagsToRemove: []
+    hasChoices: 0
+    choices:
+    - choiceText: 
+      requiredFlags: []
+      availableTimesOfDay: 
+      isRepeatable: 0
+      flagsToAdd: []
+      flagsToRemove: []
+      targetDialogueIndex: 6
+      response:
+        speakerName: 
+        responseText: 
+        conversationBubbleSprite: {fileID: 0}
+        pauseAfterResponse: 0
+        continueToNext: 0
+        nextDialogueIndex: 0
+      questToStart: 
+      questToComplete: 
+      objectiveToComplete: 
+      questForObjective: 
+      isImportantChoice: 0
+      choiceColor: {r: 0, g: 0, b: 0, a: 0}
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
+  - speakerName: Mbok Randa Krandon
+    dialogueText: Aku terbutakan api amarah sehingga mengaburkan kesempatan Menak
+      Sopal untuk menjelaskan alasannya
+    availableTimesOfDay: 0100000000000000
+    isRepeatable: 0
+    requiredFlags:
+    - mbok_accept
+    flagsToAdd: []
+    flagsToRemove: []
+    hasChoices: 0
+    choices:
+    - choiceText: 
+      requiredFlags: []
+      availableTimesOfDay: 
+      isRepeatable: 0
+      flagsToAdd: []
+      flagsToRemove: []
+      targetDialogueIndex: 6
+      response:
+        speakerName: 
+        responseText: 
+        conversationBubbleSprite: {fileID: 0}
+        pauseAfterResponse: 0
+        continueToNext: 0
+        nextDialogueIndex: 0
+      questToStart: 
+      questToComplete: 
+      objectiveToComplete: 
+      questForObjective: 
+      isImportantChoice: 0
+      choiceColor: {r: 0, g: 0, b: 0, a: 0}
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
+  - speakerName: Mbok Randa Krandon
+    dialogueText: Jika memang Gajah Putih milikku dipergunakan untuk kebaikan, aku
+      ikhlas ki...
+    availableTimesOfDay: 0100000000000000
+    isRepeatable: 0
+    requiredFlags:
+    - mbok_accept
     flagsToAdd: []
     flagsToRemove: []
     hasChoices: 0
