@@ -75,7 +75,7 @@ MonoBehaviour:
     pitchVariance: 0
   - groupName: hurt
     clips:
-    - {fileID: 8300000, guid: d04a33d45b1bacf42938223268a98aaf, type: 3}
+    - {fileID: 8300000, guid: 596832cd88648a544a225bfa557d23f8, type: 3}
     volume: 1
     pitch: 1
     volumeVariance: 0

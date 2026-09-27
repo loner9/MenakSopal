@@ -19,6 +19,14 @@ MonoBehaviour:
   homeObjectName: mbrSpawn
   homePosition: {x: 10, y: 5}
   scheduleEvents:
+  - hour: 6
+    targetObjectTag: House
+    targetObjectName: mbrSpawn
+    targetPosition: {x: 10, y: 5}
+    behavior: 0
+    shouldIdleWhenReached: 1
+    shouldDespawn: 0
+    customDialogue: []
   - hour: 9
     targetObjectTag: NPCTarget
     targetObjectName: mbrIdle

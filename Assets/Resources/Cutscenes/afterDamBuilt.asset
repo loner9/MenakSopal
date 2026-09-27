@@ -139,25 +139,10 @@ MonoBehaviour:
     dialogueOverride: {fileID: 0}
   - type: 13
     stepName: 
-    targetID: Dam
+    targetID: Damrill
     secondaryTargetID: 
     textContent: 
     duration: 1
-    delayBefore: 0
-    flagsToSet: []
-    flagsToRemove: []
-    requiredFlags: []
-    audioClip: {fileID: 0}
-    waitForCompletion: 1
-    timeOfDay: 0
-    shakeIntensity: 1
-    dialogueOverride: {fileID: 0}
-  - type: 30
-    stepName: 
-    targetID: 
-    secondaryTargetID: 
-    textContent: 
-    duration: 3
     delayBefore: 0
     flagsToSet: []
     flagsToRemove: []
@@ -308,4 +293,4 @@ MonoBehaviour:
   disablePlayerInput: 1
   flagsOnStart: []
   flagsOnComplete: []
-  autoSaveTiming: 0
+  autoSaveTiming: 1
