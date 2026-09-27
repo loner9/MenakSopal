@@ -4074,7 +4074,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &425791446
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4092,7 +4092,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 316, y: -55.78}
+  m_AnchoredPosition: {x: 316, y: -29.140007}
   m_SizeDelta: {x: 160, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &425791447
@@ -7984,6 +7984,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenakSopal.ChaseMinigame.ChaseUIManager
   levelManager: {fileID: 838357906}
   returnSceneName: SceneAwal
+  victoryStoryFlag: after_chase
   instructionPanel: {fileID: 164423479}
   instructionTitleTMP: {fileID: 1026910276}
   instructionMessageTMP: {fileID: 1539976899}
@@ -8635,7 +8636,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 132, y: -55.78}
+  m_AnchoredPosition: {x: 224, y: -49.678757}
   m_SizeDelta: {x: 160, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &892836593
