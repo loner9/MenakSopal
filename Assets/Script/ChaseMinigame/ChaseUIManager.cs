@@ -16,6 +16,8 @@ namespace MenakSopal.ChaseMinigame
         [Header("Scene Transition Settings")]
         [Tooltip("Scene to load when player completes level or exits after defeat")]
         [SerializeField] private string returnSceneName = "SceneAwal";
+        [Tooltip("Story flag to set upon victory before returning to main scene (e.g. 'play_after_chase_cutscene')")]
+        [SerializeField] private string victoryStoryFlag = "play_after_chase_cutscene";
 
         [Header("Instruction Panel")]
         [SerializeField] private GameObject instructionPanel;
@@ -174,6 +176,19 @@ namespace MenakSopal.ChaseMinigame
 
         private void OnClickVictoryContinue()
         {
+            if (!string.IsNullOrEmpty(victoryStoryFlag))
+            {
+                var npcSystem = FindFirstObjectByType<NPCInteractionSystem>();
+                if (npcSystem != null)
+                {
+                    npcSystem.AddGameFlag(victoryStoryFlag);
+                }
+                else
+                {
+                    FlagMonitorSystem.NotifyFlagAdded(victoryStoryFlag);
+                }
+            }
+
             OnVictoryContinueClicked?.Invoke();
             ReturnToMainScene();
         }

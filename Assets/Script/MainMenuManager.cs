@@ -152,16 +152,12 @@ public class MainMenuManager : MonoBehaviour
     {
         List<SaveFileInfo> saveFiles = GameSaveManager.Instance.GetSaveFiles();
 
-        // Filter out auto-saves and get actual player saves
-
-        var playerSaves = saveFiles.Where(s => !s.slotName.StartsWith("Auto_")).ToList();
-        hasExistingSaves = playerSaves.Count > 0;
-
+        // Include all saves (or prioritize the most recent save, auto or manual)
+        hasExistingSaves = saveFiles.Count > 0;
 
         if (hasExistingSaves)
         {
-            // Get the most recent save
-            latestSave = playerSaves.OrderByDescending(s => s.saveTime).First();
+            latestSave = saveFiles.OrderByDescending(s => s.saveTime).First();
             UpdateContinueButton(true);
             UpdateContinueInfo();
         }
@@ -170,9 +166,8 @@ public class MainMenuManager : MonoBehaviour
             UpdateContinueButton(false);
         }
 
-
         LogDebug($"Save check complete. Has saves: {hasExistingSaves}");
-    }
+    }   
 
 
     void UpdateContinueButton(bool hasSaves)
@@ -332,6 +327,7 @@ public class MainMenuManager : MonoBehaviour
     void StartNewGame()
     {
         LogDebug("Starting new game");
+        FlagManager.Instance.AddFlag("in_game");
 
         // Clear all existing save data
 
@@ -359,6 +355,8 @@ public class MainMenuManager : MonoBehaviour
             // Show error message to player
             return;
         }
+
+        FlagManager.Instance.AddFlag("in_game");
 
         // Save system will handle scene loading automatically
     }

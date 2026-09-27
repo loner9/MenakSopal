@@ -78,6 +78,29 @@ public class NPCScheduleData : ScriptableObject
             }
         }
 
+        // Fallback: If no event occurred at or before this hour (e.g. current hour is before the first scheduled event)
+        if (currentEvent == null)
+        {
+            if (scheduleEvents.Length == 1 && scheduleEvents[0] != null)
+            {
+                // Single-event schedule (e.g. special conditional event schedule like dam construction)
+                currentEvent = scheduleEvents[0];
+            }
+            else
+            {
+                // In a 24-hour cycle, before the morning's first event, the active event
+                // is the latest event from the previous day (highest hour)
+                foreach (var scheduleEvent in scheduleEvents)
+                {
+                    if (scheduleEvent == null) continue;
+                    if (currentEvent == null || scheduleEvent.hour > currentEvent.hour)
+                    {
+                        currentEvent = scheduleEvent;
+                    }
+                }
+            }
+        }
+
         if (currentEvent != null)
         {
             Debug.Log($"[SCHEDULE DATA DEBUG] ✅ Found event for hour {hour}: Hour {currentEvent.hour}, Tag: '{currentEvent.targetObjectTag}', Name: '{currentEvent.targetObjectName}'");

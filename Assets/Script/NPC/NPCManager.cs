@@ -770,7 +770,7 @@ public class NPCManager : MonoBehaviour
 
                 Vector2 targetPos = scheduleEvent.GetTargetPosition();
                 Debug.Log($"[NPC MANAGER DEBUG] Target position for {spawnData.npcID}: {targetPos}");
-
+            
                 var scheduleCommand = new ScheduleCommand
                 {
                     commandType = commandType,
@@ -987,7 +987,12 @@ public class NPCManager : MonoBehaviour
         {
             if (npc != null)
             {
-                saveData.spawnedNPCIDs.Add(npc.gameObject.name);
+                // Strip "NPC_" prefix so clean npcID is saved
+                string id = npc.gameObject.name.StartsWith("NPC_")
+                    ? npc.gameObject.name.Substring(4)
+                    : npc.gameObject.name;
+
+                saveData.spawnedNPCIDs.Add(id);
                 saveData.npcPositions.Add(npc.transform.position);
                 saveData.npcNames.Add(npc.npcName);
             }
@@ -1000,6 +1005,15 @@ public class NPCManager : MonoBehaviour
     {
         if (saveData == null) return;
 
+        // If save data has no NPCs recorded, don't wipe existing scene NPCs;
+        // instead just update their schedules for current time and flags
+        if (saveData.spawnedNPCIDs == null || saveData.spawnedNPCIDs.Count == 0)
+        {
+            UpdateNPCSchedules();
+            SyncNPCsToCurrentTime();
+            return;
+        }
+
         // Clear existing NPCs
         foreach (NPC npc in spawnedNPCs.ToList())
         {
@@ -1010,16 +1024,24 @@ public class NPCManager : MonoBehaviour
         // Respawn NPCs from save data
         for (int i = 0; i < saveData.spawnedNPCIDs.Count; i++)
         {
-            string npcID = saveData.spawnedNPCIDs[i];
-            // Note: Position is ignored now - NPCs spawn at their schedule data home position
+            string rawID = saveData.spawnedNPCIDs[i];
+            string cleanID = rawID.StartsWith("NPC_") ? rawID.Substring(4) : rawID;
 
-            // Find matching spawn data
-            NPCSpawnData spawnData = npcSpawnList.FirstOrDefault(data => data.npcID == npcID);
+            // Find matching spawn data (matches either cleanID or rawID)
+            NPCSpawnData spawnData = npcSpawnList.FirstOrDefault(data => data.npcID == cleanID || data.npcID == rawID);
             if (spawnData != null)
             {
                 SpawnNPC(spawnData);
             }
+            else
+            {
+                Debug.LogWarning($"[NPCManager] LoadSaveData: No spawn data found for NPC ID '{rawID}' (clean: '{cleanID}')");
+            }
         }
+
+        // Sync spawned NPCs to current game time & schedules
+        SyncNPCsToCurrentTime();
+        UpdateNPCSchedules();
     }
 
     #endregion

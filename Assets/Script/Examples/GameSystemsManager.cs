@@ -34,6 +34,7 @@ public class GameSystemsManager : MonoBehaviour
 
     [Header("Audio Integration")]
     public AudioSource musicSource;
+    public AudioClip lobbyMusic;
     public AudioClip peacefulMusic;
     public AudioClip urgentMusic;
     public AudioClip mysticalMusic;
@@ -266,7 +267,7 @@ public class GameSystemsManager : MonoBehaviour
         FlagMonitorSystem.WatchFlagAdded("first_contact", () =>
         {
             LogReaction("Story Started - Starting Chapter 1");
-            PlayMusic(urgentMusic);
+            // PlayMusic(urgentMusic);
             // ShowUrgentMessage("Ber-Interaksilah dan Cari tahu apa yang terjadi di desa!");
         });
 
@@ -274,7 +275,7 @@ public class GameSystemsManager : MonoBehaviour
         FlagMonitorSystem.WatchFlagAdded("water_crisis_discovered", () =>
         {
             LogReaction("Water crisis discovered - Starting Chapter 2");
-            PlayMusic(urgentMusic);
+            // PlayMusic(urgentMusic);
             // ShowUrgentMessage("Ber-Interaksilah dan Cari tahu apa yang terjadi di desa!");
 
             // Show player monologue about discovering the crisis
@@ -292,6 +293,7 @@ public class GameSystemsManager : MonoBehaviour
                 Debug.Log("[GameSystems] Attempting to start quest water_crisis_discovery");
                 bool started = questManager.StartQuest("water_crisis_discovery");
                 FlagManager.Instance.AddFlag("perkenalan");
+                FlagManager.Instance.AddFlag("r_ayu_first");
                 Debug.Log($"[GameSystems] Quest start result: {started}");
             }
             else
@@ -439,6 +441,8 @@ public class GameSystemsManager : MonoBehaviour
         // Chapter 4: Mystical Encounters
         FlagMonitorSystem.WatchFlagAdded("spiritual_interference_confirmed", () =>
         {
+            FlagManager.Instance.RemoveFlag("r_ayu_first");
+            FlagManager.Instance.AddFlag("r_ayu_dam");
             questManager.StartQuest("spiritual_vision_encounter");
         });
 
@@ -515,6 +519,7 @@ public class GameSystemsManager : MonoBehaviour
         {
             if (questManager != null)
             {
+                FlagManager.Instance.RemoveFlag("r_ayu_dam");
                 questManager.StartQuest("negotiate_elephant_loan");
             }
         });
@@ -528,6 +533,19 @@ public class GameSystemsManager : MonoBehaviour
                 // questManager.CompleteQuest("spiritual_vision_encounter");
                 questManager.StartQuest("complete_spirit_sacrifice");
             }
+        });
+
+        FlagMonitorSystem.WatchFlagAdded("elephant_loan_paid", () =>
+        {
+            if (questManager != null)
+            {
+                questManager.StartQuest("witness_dam_success");
+            }
+        });
+
+        FlagMonitorSystem.WatchFlagAdded("chase_sequence", () =>
+        {
+            SceneTransitionWithSave.Instance.LoadScene("RunScene");
         });
 
         // Chapter 5: Conflict and Resolution
@@ -545,7 +563,7 @@ public class GameSystemsManager : MonoBehaviour
         FlagMonitorSystem.WatchFlagAdded("reconciliation_complete", () =>
         {
             LogReaction("Reconciliation achieved - Story resolution begins");
-            PlayMusic(victoryMusic);
+            // PlayMusic(victoryMusic);
             ShowMessage("Perdamain telah tercapai melalui pemahaman satu sama lain!");
 
             // Show reflective monologue about reconciliation
@@ -631,6 +649,22 @@ public class GameSystemsManager : MonoBehaviour
         {
             LogReaction("Player exited forest area");
             UpdateCameraBound(setCameraConfiner("KrandonConfiner"));
+        });
+
+        FlagMonitorSystem.WatchFlagAdded("elephant_sacrifice_complete", () =>
+        {
+            LogReaction("Player exited Krandon area");
+            UpdateCameraBound(setCameraConfiner("WorldConfiner"));
+        });
+
+        FlagMonitorSystem.WatchFlagAdded("in_game", () =>
+        {
+            PlayMusic(peacefulMusic);
+        });
+
+        FlagMonitorSystem.WatchFlagRemoved("in_game", () =>
+        {
+            PlayMusic(lobbyMusic);
         });
     }
 
@@ -1051,6 +1085,9 @@ public class GameSystemsManager : MonoBehaviour
         {
             AudioSystem.Instance.PlayMusic(clip);
             LogReaction($"Playing music: {clip.name}");
+            Debug.Log($"[GameSystems] Playing music: {clip.name}");
+        }else{
+            Debug.LogWarning("[GameSystems] AudioSystem.Instance is null or clip is null!");
         }
     }
 

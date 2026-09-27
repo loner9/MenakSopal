@@ -86,6 +86,16 @@ public static class QuestEvents
         OnObjectiveProgressUpdated?.Invoke(quest, objective, newProgress);
     }
 
+    /// <summary>
+    /// Fired when quest data is loaded or restored from a save file
+    /// </summary>
+    public static event Action OnQuestDataLoaded;
+
+    public static void InvokeQuestDataLoaded()
+    {
+        OnQuestDataLoaded?.Invoke();
+    }
+
     #endregion
 
     #region Utility
@@ -102,6 +112,7 @@ public static class QuestEvents
         OnQuestAbandoned = null;
         OnObjectiveCompleted = null;
         OnObjectiveProgressUpdated = null;
+        OnQuestDataLoaded = null;
     }
 
     #endregion

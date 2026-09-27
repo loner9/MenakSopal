@@ -137,6 +137,8 @@ public class ActiveObjectiveHUD : MonoBehaviour
         QuestEvents.OnQuestAbandoned += OnQuestChanged;
         QuestEvents.OnObjectiveCompleted += OnObjectiveChanged;
         QuestEvents.OnObjectiveProgressUpdated += OnObjectiveProgressChanged;
+        QuestEvents.OnQuestDataLoaded += OnQuestDataLoaded;
+        GameSaveManager.OnGameLoaded += OnGameSaveLoaded;
     }
 
     private void UnsubscribeFromQuestEvents()
@@ -147,6 +149,8 @@ public class ActiveObjectiveHUD : MonoBehaviour
         QuestEvents.OnQuestAbandoned -= OnQuestChanged;
         QuestEvents.OnObjectiveCompleted -= OnObjectiveChanged;
         QuestEvents.OnObjectiveProgressUpdated -= OnObjectiveProgressChanged;
+        QuestEvents.OnQuestDataLoaded -= OnQuestDataLoaded;
+        GameSaveManager.OnGameLoaded -= OnGameSaveLoaded;
     }
 
     // ─────────────────────────────────────────────
@@ -176,6 +180,24 @@ public class ActiveObjectiveHUD : MonoBehaviour
     private void OnObjectiveChanged(QuestData _, QuestObjective __) => RefreshDisplay();
 
     private void OnObjectiveProgressChanged(QuestData _, QuestObjective __, int ___) => RefreshDisplay();
+
+    private void OnQuestDataLoaded()
+    {
+        if (!string.IsNullOrEmpty(visibilityFlag))
+        {
+            flagAllowsShow = FlagMonitorSystem.HasFlag(visibilityFlag);
+        }
+        RefreshDisplay();
+    }
+
+    private void OnGameSaveLoaded(string slotName)
+    {
+        if (!string.IsNullOrEmpty(visibilityFlag))
+        {
+            flagAllowsShow = FlagMonitorSystem.HasFlag(visibilityFlag);
+        }
+        RefreshDisplay();
+    }
 
     private void OnCutsceneStarted(CutsceneData _)
     {

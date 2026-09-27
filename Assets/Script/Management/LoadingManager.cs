@@ -91,12 +91,12 @@ public class LoadingManager : MonoBehaviour
         while (operation.progress < 0.9f)
         {
             float progress = MathUtils.Map(operation.progress, 0, 0.9f, 0, 1.0f);
-            UpdateUI(progress, "Loading Assets...");
+            UpdateUI(progress, "Memuat Assets...");
             yield return null;
         }
 
         // 3. Activate Scene
-        UpdateUI(0.9f, "Initializing Scene...");
+        UpdateUI(0.9f, "Memulai Scene...");
         operation.allowSceneActivation = true;
 
         // Wait for scene to actually change
@@ -110,7 +110,7 @@ public class LoadingManager : MonoBehaviour
         yield return new WaitForEndOfFrame();
         yield return new WaitForSeconds(0.1f);
 
-        UpdateUI(0.95f, "Finalizing World...");
+        UpdateUI(0.95f, "Menyiapkan...");
 
         // Wait until all systems that registered themselves are ready
         while (pendingSystems.Count > 0)
@@ -128,7 +128,7 @@ public class LoadingManager : MonoBehaviour
         }
 
         // 6. Post-Load Delay (0.5s as requested)
-        UpdateUI(1.0f, "Ready!");
+        UpdateUI(1.0f, "Selesai memuat!");
         yield return new WaitForSeconds(postLoadDelay);
 
         // 7. Hide Loading UI

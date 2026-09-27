@@ -18,10 +18,22 @@ using UnityEngine.SceneManagement;
 public class GameSaveManager : MonoBehaviour
 {
     [Header("Save Settings")]
+    [Tooltip("Master switch to allow auto-saving (required for cutscene auto-saves)")]
     [SerializeField] private bool enableAutoSave = true;
+    [Tooltip("Periodically auto-save every autoSaveInterval seconds")]
+    [SerializeField] private bool enableTimedAutoSave = false;
+    [Tooltip("Auto-save on story flag milestones")]
+    [SerializeField] private bool enableStoryFlagAutoSave = false;
+    [Tooltip("Auto-save when completing quests")]
+    [SerializeField] private bool enableQuestAutoSave = false;
     [SerializeField] private int maxSaveSlots = 5;
     [SerializeField] private bool createBackups = true;
     [SerializeField] private float autoSaveInterval = 300f; // 5 minutes
+
+    public bool EnableAutoSave { get => enableAutoSave; set => enableAutoSave = value; }
+    public bool EnableTimedAutoSave { get => enableTimedAutoSave; set => enableTimedAutoSave = value; }
+    public bool EnableStoryFlagAutoSave { get => enableStoryFlagAutoSave; set => enableStoryFlagAutoSave = value; }
+    public bool EnableQuestAutoSave { get => enableQuestAutoSave; set => enableQuestAutoSave = value; }
 
 
     [Header("Debug")]
@@ -92,7 +104,7 @@ public class GameSaveManager : MonoBehaviour
 
     void Update()
     {
-        if (enableAutoSave)
+        if (enableAutoSave && enableTimedAutoSave)
         {
             autoSaveTimer += Time.unscaledDeltaTime;
             if (autoSaveTimer >= autoSaveInterval)
@@ -120,7 +132,7 @@ public class GameSaveManager : MonoBehaviour
 
     void SetupAutoSavePoints()
     {
-        if (!enableAutoSave) return;
+        if (!enableAutoSave || !enableStoryFlagAutoSave) return;
 
         // Setup auto-save triggers for major story events
 
@@ -181,11 +193,11 @@ public class GameSaveManager : MonoBehaviour
 
     void RefreshSystemReferences()
     {
-        if (questManager == null) questManager = FindObjectOfType<QuestManager>();
-        if (npcInteractionSystem == null) npcInteractionSystem = FindObjectOfType<NPCInteractionSystem>();
-        if (npcManager == null) npcManager = FindObjectOfType<NPCManager>();
-        if (dayNightCycle == null) dayNightCycle = FindObjectOfType<DayNightCycle>();
-        if (player == null) player = FindObjectOfType<Player>();
+        questManager = QuestManager.Instance != null ? QuestManager.Instance : FindObjectOfType<QuestManager>();
+        npcInteractionSystem = FindObjectOfType<NPCInteractionSystem>();
+        npcManager = FindObjectOfType<NPCManager>();
+        dayNightCycle = DayNightCycle.Instance != null ? DayNightCycle.Instance : FindObjectOfType<DayNightCycle>();
+        player = FindObjectOfType<Player>();
     }
 
     #endregion
@@ -243,6 +255,11 @@ public class GameSaveManager : MonoBehaviour
     {
         if (!enableAutoSave) return false;
 
+        // Skip quest auto-saves if not enabled
+        if (description.StartsWith("Quest_") && !enableQuestAutoSave)
+        {
+            return false;
+        }
 
         string autoSaveSlot = $"Auto_{description}_{DateTime.Now:yyyyMMdd_HHmmss}";
         bool success = SaveGame(autoSaveSlot);
@@ -401,51 +418,43 @@ public class GameSaveManager : MonoBehaviour
 
     void ApplySaveDataToSystems(GameSaveData saveData)
     {
-        // Load quest system
-        if (questManager != null && saveData.questData != null)
-        {
-            questManager.LoadSaveData(saveData.questData);
-        }
-
-        // Load dialogue/flags system
-
+        // 1. Load dialogue/flags system FIRST so flags are active for quests and NPCs
         if (npcInteractionSystem != null && saveData.dialogueData != null)
         {
             npcInteractionSystem.LoadSaveData(saveData.dialogueData);
 
             // Sync loaded flags to FlagManager
-
             if (FlagManager.Instance != null && saveData.dialogueData.gameFlags != null)
             {
                 FlagManager.Instance.LoadSaveData(new FlagManager.FlagSaveData
                 {
-
                     flags = saveData.dialogueData.gameFlags
-
                 });
             }
         }
 
-        // Load NPC system
-
-        if (npcManager != null && saveData.npcData != null)
-        {
-            npcManager.LoadSaveData(saveData.npcData);
-        }
-
-        // Load time system
-
+        // 2. Load time system before NPC schedules calculate their positions
         if (dayNightCycle != null && saveData.timeData != null)
         {
             dayNightCycle.LoadSaveData(saveData.timeData);
         }
 
-        // Load player data
+        // 3. Load quest system
+        if (questManager != null && saveData.questData != null)
+        {
+            questManager.LoadSaveData(saveData.questData);
+        }
 
+        // 4. Load NPC system (evaluates current flags and time)
+        if (npcManager != null && saveData.npcData != null)
+        {
+            npcManager.LoadSaveData(saveData.npcData);
+        }
+
+        // 5. Load player data
         if (player != null)
         {
             player.transform.position = saveData.playerPosition;
-
 
             PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
             if (playerHealth != null)
@@ -453,7 +462,6 @@ public class GameSaveManager : MonoBehaviour
                 playerHealth.Stats.health = saveData.playerHealth;
             }
         }
-
 
         LogDebug($"Save data applied: {saveData.totalFlags} flags restored");
     }

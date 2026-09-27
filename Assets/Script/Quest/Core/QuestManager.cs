@@ -564,6 +564,8 @@ public class QuestManager : MonoBehaviour
 
         if (showDebugLogs)
             Debug.Log($"Loaded quest data - Active: {activeQuests.Count}, Completed: {completedQuests.Count}, Failed: {failedQuests.Count}");
+
+        QuestEvents.InvokeQuestDataLoaded();
     }
 
     #endregion

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -161,6 +161,8 @@ namespace MenakSopal.UI
             {
                 SceneManager.LoadScene(mainMenuSceneName);
             }
+
+            FlagManager.Instance.RemoveFlag("in_game");
         }
 
         /// <summary>
