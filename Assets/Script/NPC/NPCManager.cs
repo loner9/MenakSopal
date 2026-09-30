@@ -113,7 +113,10 @@ public class NPCManager : MonoBehaviour
         }
 
         GameObject ImageFadeGO = GameObject.FindGameObjectWithTag("FadeImage");
-        fadeAnimator = ImageFadeGO.GetComponent<Animator>();
+        if (ImageFadeGO != null)
+        {
+            fadeAnimator = ImageFadeGO.GetComponent<Animator>();
+        }
 
         if (LoadingManager.Instance != null) LoadingManager.Instance.RegisterSystemBusy("NPCs");
 
@@ -135,6 +138,8 @@ public class NPCManager : MonoBehaviour
         {
             dayNightCycle.OnTimeChanged -= OnTimeChanged;
         }
+
+        FlagMonitorSystem.UnregisterWatchersFor(this);
 
         CancelInvoke();
     }
@@ -158,6 +163,7 @@ public class NPCManager : MonoBehaviour
 
         FlagMonitorSystem.WatchFlagAdded("first_contact", () =>
         {
+            if (this == null) return;
             try
             {
                 if (fadeAnimator != null)
@@ -172,7 +178,7 @@ public class NPCManager : MonoBehaviour
             {
                 Debug.LogError("[NPCManager] Error while moving player: " + e.Message);
             }
-        });
+        }, triggerIfExists: false);
 
         // You can add more specific flag watchers here as needed
         // For now, we'll also do a general update on any major story flags

@@ -446,9 +446,17 @@ public class GameSaveManager : MonoBehaviour
         }
 
         // 4. Load NPC system (evaluates current flags and time)
-        if (npcManager != null && saveData.npcData != null)
+        if (npcManager != null)
         {
-            npcManager.LoadSaveData(saveData.npcData);
+            if (saveData.npcData != null)
+            {
+                npcManager.LoadSaveData(saveData.npcData);
+            }
+            else
+            {
+                npcManager.UpdateNPCSchedules();
+                npcManager.SyncNPCsToCurrentTime();
+            }
         }
 
         // 5. Load player data

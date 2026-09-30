@@ -1929,13 +1929,10 @@ public class NPCInteractionSystem : MonoBehaviour
     {
         if (data != null)
         {
-            gameFlags = data.gameFlags ?? new List<string>();
+            gameFlags = data.gameFlags != null ? new List<string>(data.gameFlags) : new List<string>();
 
-            // Notify FlagMonitorSystem of all loaded flags so watchers update
-            foreach (string flag in gameFlags)
-            {
-                FlagMonitorSystem.NotifyFlagAdded(flag);
-            }
+            // Notify FlagMonitorSystem of loaded flags so state watchers update safely without re-triggering one-time events
+            FlagMonitorSystem.NotifyFlagsLoaded(gameFlags);
 
             // Convert List<int> back to HashSet<int>
             usedDialogueEntries.Clear();

@@ -66,6 +66,32 @@ public class GameSystemsManager : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        // When in Main Menu
+        if (scene.name == "MainMenu")
+        {
+            Debug.Log("[GameSystems] MainMenu loaded - Playing lobby music");
+            PlayMusic(lobbyMusic);
+        }else if (scene.name == "RunScene"){
+            Debug.Log("[GameSystems] RunScene loaded - Playing urgent music");
+            PlayMusic(urgentMusic);
+        }
+        else // In any gameplay scene
+        {
+            Debug.Log($"[GameSystems] In-game scene ({scene.name}) loaded - Playing peaceful music");
+            PlayMusic(peacefulMusic);
+        }
+    }
+
     void Start()
     {
         Debug.Log("[GameSystems] GameSystemsManager starting up...");
@@ -651,20 +677,10 @@ public class GameSystemsManager : MonoBehaviour
             UpdateCameraBound(setCameraConfiner("KrandonConfiner"));
         });
 
-        FlagMonitorSystem.WatchFlagAdded("elephant_sacrifice_complete", () =>
+        FlagMonitorSystem.WatchFlagAdded("done_borrow", () =>
         {
             LogReaction("Player exited Krandon area");
             UpdateCameraBound(setCameraConfiner("WorldConfiner"));
-        });
-
-        FlagMonitorSystem.WatchFlagAdded("in_game", () =>
-        {
-            PlayMusic(peacefulMusic);
-        });
-
-        FlagMonitorSystem.WatchFlagRemoved("in_game", () =>
-        {
-            PlayMusic(lobbyMusic);
         });
     }
 

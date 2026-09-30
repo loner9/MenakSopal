@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Efficient event-driven flag monitoring system for triggering actions based on flag changes.
@@ -77,7 +79,7 @@ public class FlagMonitorSystem : MonoBehaviour
             return;
         }
         
-        FlagWatcher watcher = new FlagWatcher(flagName, callback);
+        FlagWatcher watcher = new FlagWatcher(flagName, callback, triggerIfExists);
         
         if (!flagWatchers.ContainsKey(flagName))
         {
@@ -189,13 +191,15 @@ public class FlagMonitorSystem : MonoBehaviour
         if (string.IsNullOrEmpty(flagName)) return;
         
         // Trigger specific flag watchers
-        if (flagWatchers.ContainsKey(flagName))
+        if (flagWatchers.TryGetValue(flagName, out var watchers))
         {
-            foreach (var watcher in flagWatchers[flagName])
+            watchers.RemoveAll(w => !IsWatcherAlive(w));
+            var snapshot = watchers.ToArray();
+            foreach (var watcher in snapshot)
             {
                 try
                 {
-                    watcher.callback.Invoke(true);
+                    watcher.callback?.Invoke(true);
                 }
                 catch (Exception e)
                 {
@@ -224,13 +228,15 @@ public class FlagMonitorSystem : MonoBehaviour
         if (string.IsNullOrEmpty(flagName)) return;
         
         // Trigger specific flag watchers
-        if (flagWatchers.ContainsKey(flagName))
+        if (flagWatchers.TryGetValue(flagName, out var watchers))
         {
-            foreach (var watcher in flagWatchers[flagName])
+            watchers.RemoveAll(w => !IsWatcherAlive(w));
+            var snapshot = watchers.ToArray();
+            foreach (var watcher in snapshot)
             {
                 try
                 {
-                    watcher.callback.Invoke(false);
+                    watcher.callback?.Invoke(false);
                 }
                 catch (Exception e)
                 {
@@ -247,6 +253,42 @@ public class FlagMonitorSystem : MonoBehaviour
         if (Instance.enableDebugLogs)
         {
             Debug.Log($"[FlagMonitor] Flag removed: {flagName} (Triggered {GetWatcherCount(flagName)} watchers)");
+        }
+    }
+
+    /// <summary>
+    /// Called when save data is loaded to update persistent flag watchers (triggerIfExists == true)
+    /// without re-triggering one-time actions, cutscenes, or mutating flag collections.
+    /// </summary>
+    public static void NotifyFlagsLoaded(IEnumerable<string> loadedFlags)
+    {
+        if (loadedFlags == null) return;
+
+        CleanupDeadWatchers();
+
+        HashSet<string> loadedSet = new HashSet<string>(loadedFlags);
+
+        foreach (var flag in loadedSet)
+        {
+            if (flagWatchers.TryGetValue(flag, out var watchers))
+            {
+                watchers.RemoveAll(w => !IsWatcherAlive(w));
+                var snapshot = watchers.ToArray();
+                foreach (var watcher in snapshot)
+                {
+                    if (watcher.triggerIfExists && IsWatcherAlive(watcher))
+                    {
+                        try
+                        {
+                            watcher.callback?.Invoke(true);
+                        }
+                        catch (Exception e)
+                        {
+                            Debug.LogError($"[FlagMonitor] Error in loaded flag callback for '{flag}': {e}");
+                        }
+                    }
+                }
+            }
         }
     }
     
@@ -330,10 +372,169 @@ public class FlagMonitorSystem : MonoBehaviour
             Debug.Log($"[FlagMonitor] Cleared {totalCleared} flag watchers");
         }
     }
+
+    /// <summary>
+    /// Check if a watcher callback target is still alive (not destroyed by Unity).
+    /// </summary>
+    public static bool IsWatcherAlive(FlagWatcher watcher)
+    {
+        if (watcher == null || watcher.callback == null) return false;
+        return IsDelegateAlive(watcher.callback);
+    }
+
+    /// <summary>
+    /// Recursively check if a delegate target or any captured Unity object in a closure is still alive.
+    /// </summary>
+    public static bool IsDelegateAlive(Delegate del)
+    {
+        if (del == null) return false;
+
+        foreach (var sub in del.GetInvocationList())
+        {
+            object target = sub.Target;
+            if (target == null) continue; // Static method
+
+            if (target is UnityEngine.Object uo)
+            {
+                if (uo == null) return false;
+            }
+            else
+            {
+                Type t = target.GetType();
+                var fields = t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                foreach (var field in fields)
+                {
+                    if (typeof(UnityEngine.Object).IsAssignableFrom(field.FieldType))
+                    {
+                        var val = field.GetValue(target) as UnityEngine.Object;
+                        if (!ReferenceEquals(val, null) && val == null)
+                        {
+                            return false;
+                        }
+                    }
+                    else if (typeof(Delegate).IsAssignableFrom(field.FieldType))
+                    {
+                        var childDel = field.GetValue(target) as Delegate;
+                        if (childDel != null && !IsDelegateAlive(childDel))
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Remove any watchers whose target objects have been destroyed.
+    /// </summary>
+    public static void CleanupDeadWatchers()
+    {
+        List<string> keysToRemove = null;
+        foreach (var kvp in flagWatchers)
+        {
+            kvp.Value.RemoveAll(w => !IsWatcherAlive(w));
+            if (kvp.Value.Count == 0)
+            {
+                if (keysToRemove == null) keysToRemove = new List<string>();
+                keysToRemove.Add(kvp.Key);
+            }
+        }
+
+        if (keysToRemove != null)
+        {
+            foreach (var key in keysToRemove)
+            {
+                flagWatchers.Remove(key);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Unregister all watchers that belong to a specific owner object (e.g. called in OnDestroy).
+    /// </summary>
+    public static void UnregisterWatchersFor(object owner)
+    {
+        if (owner == null) return;
+        List<string> keysToRemove = null;
+        foreach (var kvp in flagWatchers)
+        {
+            kvp.Value.RemoveAll(w => IsWatcherOwnedBy(w, owner));
+            if (kvp.Value.Count == 0)
+            {
+                if (keysToRemove == null) keysToRemove = new List<string>();
+                keysToRemove.Add(kvp.Key);
+            }
+        }
+
+        if (keysToRemove != null)
+        {
+            foreach (var key in keysToRemove)
+            {
+                flagWatchers.Remove(key);
+            }
+        }
+    }
+
+    private static bool IsWatcherOwnedBy(FlagWatcher watcher, object owner)
+    {
+        if (watcher == null || watcher.callback == null || owner == null) return false;
+        return IsDelegateOwnedBy(watcher.callback, owner);
+    }
+
+    private static bool IsDelegateOwnedBy(Delegate del, object owner)
+    {
+        if (del == null || owner == null) return false;
+
+        foreach (var sub in del.GetInvocationList())
+        {
+            object target = sub.Target;
+            if (target == null) continue;
+
+            if (ReferenceEquals(target, owner))
+            {
+                return true;
+            }
+
+            Type t = target.GetType();
+            var fields = t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            foreach (var field in fields)
+            {
+                object val = field.GetValue(target);
+                if (ReferenceEquals(val, owner))
+                {
+                    return true;
+                }
+                if (val is Delegate childDel && IsDelegateOwnedBy(childDel, owner))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
     
     #endregion
     
     #region Unity Lifecycle
+
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        CleanupDeadWatchers();
+    }
     
     private void Update()
     {
@@ -368,10 +569,12 @@ public class FlagWatcher
 {
     public string flagName;
     public Action<bool> callback;
+    public bool triggerIfExists;
     
-    public FlagWatcher(string flagName, Action<bool> callback)
+    public FlagWatcher(string flagName, Action<bool> callback, bool triggerIfExists = true)
     {
         this.flagName = flagName;
         this.callback = callback;
+        this.triggerIfExists = triggerIfExists;
     }
 }

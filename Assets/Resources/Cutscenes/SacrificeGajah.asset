@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenakSopal.Cutscenes.CutsceneData
   cutsceneID: BeforeSacrificeGajah
   description: 
-  triggerFlag: white_elephant_borrowed
+  triggerFlag: done_borrow
   requiredFlags: []
   steps:
   - type: 28

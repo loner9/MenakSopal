@@ -22,14 +22,10 @@ MonoBehaviour:
   - arrived_desa_krandon
   flagsOnStart:
   - negotiating_with_mbok_randa
-  flagsToRemoveOnStart: []
   flagsOnComplete:
   - white_elephant_borrowed
   - mbok_randa_trusts_player
-  flagsToRemoveOnComplete:
-  - negotiating_with_mbok_randa
   flagsOnFail: []
-  flagsToRemoveOnFail: []
   prerequisiteQuestIDs: []
   unlocksQuestIDs: []
   isChainQuest: 0
@@ -37,11 +33,10 @@ MonoBehaviour:
   - objectiveID: meet_mbok_randa
     description: Berbicaralah dengan mbok randa
     type: 0
-    isCompleted: 0
+    isCompleted: 1
     isOptional: 0
     requiredFlags: []
     flagToSetOnComplete: 
-    flagsToRemoveOnComplete: []
     targetNPC: mbok_randa
     targetItem: 
     targetAmount: 1
@@ -52,7 +47,7 @@ MonoBehaviour:
   rewards: []
   isRepeatable: 0
   canAbandon: 1
-  autoComplete: 0
+  autoComplete: 1
   timeLimit: 0
   showInJournal: 1
   trackByDefault: 1

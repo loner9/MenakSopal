@@ -22,16 +22,11 @@ MonoBehaviour:
   - white_elephant_borrowed
   flagsOnStart:
   - performing_sacrifice_active
-  flagsToRemoveOnStart: []
   flagsOnComplete:
   - elephant_sacrifice_complete
   - spirit_pact_complete
   - white_elephant_taken
-  flagsToRemoveOnComplete:
-  - performing_sacrifice_active
-  - white_elephant_borrowed
   flagsOnFail: []
-  flagsToRemoveOnFail: []
   prerequisiteQuestIDs: []
   unlocksQuestIDs: []
   isChainQuest: 0
@@ -39,11 +34,10 @@ MonoBehaviour:
   - objectiveID: talk_to_joko
     description: Paman Joko ingin berbicara
     type: 0
-    isCompleted: 0
+    isCompleted: 1
     isOptional: 0
     requiredFlags: []
     flagToSetOnComplete: 
-    flagsToRemoveOnComplete: []
     targetNPC: pemandu_jalan
     targetItem: 
     targetAmount: 1
@@ -54,11 +48,10 @@ MonoBehaviour:
   - objectiveID: perform_sacrifice
     description: Selesaikan proses pengorbanan
     type: 2
-    isCompleted: 0
+    isCompleted: 1
     isOptional: 0
     requiredFlags: []
     flagToSetOnComplete: 
-    flagsToRemoveOnComplete: []
     targetNPC: 
     targetItem: 
     targetAmount: 1
@@ -69,7 +62,7 @@ MonoBehaviour:
   rewards: []
   isRepeatable: 0
   canAbandon: 1
-  autoComplete: 0
+  autoComplete: 1
   timeLimit: 0
   showInJournal: 1
   trackByDefault: 1

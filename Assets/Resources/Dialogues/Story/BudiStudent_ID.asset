@@ -37,6 +37,7 @@ MonoBehaviour:
     isRepeatable: 0
     requiredFlags:
     - dam_broken
+    - done_examine
     flagsToAdd: []
     flagsToRemove: []
     hasChoices: 0
