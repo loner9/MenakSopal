@@ -378,8 +378,6 @@ public class GameSystemsManager : MonoBehaviour
 
             unDisturbedTime = true;
 
-            // Despawn NPCs from their current locations, then respawn them at the river
-            // This makes them instantly appear at the river based on their conditional schedules
             string[] npcIDsToMove = new string[]
             {
                 "murid_padepokan_1",
@@ -392,10 +390,7 @@ public class GameSystemsManager : MonoBehaviour
 
             foreach (string npcID in npcIDsToMove)
             {
-                // Despawn if already spawned
                 NPCManager.Instance.DespawnNPC(npcID);
-
-                // Respawn at their current scheduled location (will use conditional schedule with npc_to_river flag)
                 NPCManager.Instance.SpawnNPCAtCurrentScheduledLocation(npcID);
             }
         });
@@ -561,10 +556,11 @@ public class GameSystemsManager : MonoBehaviour
             }
         });
 
-        FlagMonitorSystem.WatchFlagAdded("elephant_loan_paid", () =>
+        FlagMonitorSystem.WatchFlagAdded("actual_sacrifice_cutscene_complete", () =>
         {
             if (questManager != null)
             {
+                Debug.Log("flag added elephant_sacrifice_complete");
                 questManager.StartQuest("witness_dam_success");
             }
         });
@@ -575,16 +571,16 @@ public class GameSystemsManager : MonoBehaviour
         });
 
         // Chapter 5: Conflict and Resolution
-        FlagMonitorSystem.WatchFlagAdded("mbok_randa_angry", () =>
-        {
-            LogReaction("Mbok Randa is angry - Conflict chapter begins");
-            ShowUrgentMessage("Mbok Randa telah mengetahui apa yang terjadi pada Gajahnya!");
+        // FlagMonitorSystem.WatchFlagAdded("mbok_randa_angry", () =>
+        // {
+        //     LogReaction("Mbok Randa is angry - Conflict chapter begins");
+        //     ShowUrgentMessage("Mbok Randa telah mengetahui apa yang terjadi pada Gajahnya!");
 
-            if (questManager != null)
-            {
-                questManager.StartQuest("face_mbok_randa_anger");
-            }
-        });
+        //     if (questManager != null)
+        //     {
+        //         questManager.StartQuest("face_mbok_randa_anger");
+        //     }
+        // });
 
         FlagMonitorSystem.WatchFlagAdded("reconciliation_complete", () =>
         {
@@ -640,8 +636,9 @@ public class GameSystemsManager : MonoBehaviour
         // Dam construction milestones
         FlagMonitorSystem.WatchFlagAdded("dam_construction_complete", () =>
         {
-            LogReaction("Dam construction completed - Water flows again!");
-            ShowMessage("Sukses!, kini air bagi desa dapat terakses lagi!");
+            // LogReaction("Dam construction completed - Water flows again!");
+            // ShowMessage("Sukses!, kini air bagi desa dapat terakses lagi!");
+            questManager.StartQuest("face_mbok_randa_anger");
         });
 
         // Character interactions

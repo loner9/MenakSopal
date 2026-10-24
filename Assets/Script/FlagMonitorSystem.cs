@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -388,6 +389,14 @@ public class FlagMonitorSystem : MonoBehaviour
     public static bool IsDelegateAlive(Delegate del)
     {
         if (del == null) return false;
+        var visited = new HashSet<object>();
+        return CheckDelegateAlive(del, visited, 0);
+    }
+
+    private static bool CheckDelegateAlive(Delegate del, HashSet<object> visited, int depth)
+    {
+        if (del == null || depth > 10) return true;
+        if (!visited.Add(del)) return true;
 
         foreach (var sub in del.GetInvocationList())
         {
@@ -400,6 +409,8 @@ public class FlagMonitorSystem : MonoBehaviour
             }
             else
             {
+                if (!visited.Add(target)) continue;
+
                 Type t = target.GetType();
                 var fields = t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
                 foreach (var field in fields)
@@ -415,10 +426,66 @@ public class FlagMonitorSystem : MonoBehaviour
                     else if (typeof(Delegate).IsAssignableFrom(field.FieldType))
                     {
                         var childDel = field.GetValue(target) as Delegate;
-                        if (childDel != null && !IsDelegateAlive(childDel))
+                        if (childDel != null && !CheckDelegateAlive(childDel, visited, depth + 1))
                         {
                             return false;
                         }
+                    }
+                    else if (field.FieldType.IsClass && field.FieldType != typeof(string))
+                    {
+                        if (field.FieldType.Name.Contains("<") || field.FieldType.IsDefined(typeof(CompilerGeneratedAttribute), false))
+                        {
+                            var nested = field.GetValue(target);
+                            if (nested != null && !CheckClosureAlive(nested, visited, depth + 1))
+                            {
+                                return false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static bool CheckClosureAlive(object target, HashSet<object> visited, int depth)
+    {
+        if (target == null || depth > 10) return true;
+        if (target is UnityEngine.Object uo)
+        {
+            return uo != null;
+        }
+        if (!visited.Add(target)) return true;
+
+        Type t = target.GetType();
+        var fields = t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+        foreach (var field in fields)
+        {
+            if (typeof(UnityEngine.Object).IsAssignableFrom(field.FieldType))
+            {
+                var val = field.GetValue(target) as UnityEngine.Object;
+                if (!ReferenceEquals(val, null) && val == null)
+                {
+                    return false;
+                }
+            }
+            else if (typeof(Delegate).IsAssignableFrom(field.FieldType))
+            {
+                var childDel = field.GetValue(target) as Delegate;
+                if (childDel != null && !CheckDelegateAlive(childDel, visited, depth + 1))
+                {
+                    return false;
+                }
+            }
+            else if (field.FieldType.IsClass && field.FieldType != typeof(string))
+            {
+                if (field.FieldType.Name.Contains("<") || field.FieldType.IsDefined(typeof(CompilerGeneratedAttribute), false))
+                {
+                    var nested = field.GetValue(target);
+                    if (nested != null && !CheckClosureAlive(nested, visited, depth + 1))
+                    {
+                        return false;
                     }
                 }
             }
@@ -481,39 +548,128 @@ public class FlagMonitorSystem : MonoBehaviour
     private static bool IsWatcherOwnedBy(FlagWatcher watcher, object owner)
     {
         if (watcher == null || watcher.callback == null || owner == null) return false;
-        return IsDelegateOwnedBy(watcher.callback, owner);
+        var visited = new HashSet<object>();
+        return CheckDelegateOwnedBy(watcher.callback, owner, visited, 0);
     }
 
     private static bool IsDelegateOwnedBy(Delegate del, object owner)
     {
         if (del == null || owner == null) return false;
+        var visited = new HashSet<object>();
+        return CheckDelegateOwnedBy(del, owner, visited, 0);
+    }
+
+    private static bool CheckDelegateOwnedBy(Delegate del, object owner, HashSet<object> visited, int depth)
+    {
+        if (del == null || owner == null || depth > 10) return false;
+        if (!visited.Add(del)) return false;
 
         foreach (var sub in del.GetInvocationList())
         {
             object target = sub.Target;
             if (target == null) continue;
 
-            if (ReferenceEquals(target, owner))
+            if (IsMatchingOwner(target, owner))
             {
                 return true;
             }
+
+            // If target is a UnityEngine.Object (e.g. MonoBehaviour) and not the owner,
+            // it is a separate Unity component/object — NOT a closure capturing owner.
+            // Do NOT reflect on its fields, which could inspect entire game components and cause infinite recursion.
+            if (target is UnityEngine.Object)
+            {
+                continue;
+            }
+
+            if (!visited.Add(target)) continue;
 
             Type t = target.GetType();
             var fields = t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
             foreach (var field in fields)
             {
                 object val = field.GetValue(target);
-                if (ReferenceEquals(val, owner))
+                if (val == null) continue;
+
+                if (IsMatchingOwner(val, owner))
                 {
                     return true;
                 }
-                if (val is Delegate childDel && IsDelegateOwnedBy(childDel, owner))
+
+                if (val is Delegate childDel)
+                {
+                    if (CheckDelegateOwnedBy(childDel, owner, visited, depth + 1))
+                    {
+                        return true;
+                    }
+                }
+                else if (val.GetType().IsClass && val.GetType() != typeof(string))
+                {
+                    if (CheckClosureOwnedBy(val, owner, visited, depth + 1))
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool CheckClosureOwnedBy(object target, object owner, HashSet<object> visited, int depth)
+    {
+        if (target == null || owner == null || depth > 10) return false;
+        if (IsMatchingOwner(target, owner)) return true;
+        if (target is UnityEngine.Object) return false;
+        if (!visited.Add(target)) return false;
+
+        Type t = target.GetType();
+        // Closures generated by compiler have '<' in name or CompilerGeneratedAttribute
+        if (!t.Name.Contains("<") && !t.IsDefined(typeof(CompilerGeneratedAttribute), false))
+        {
+            return false;
+        }
+
+        var fields = t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+        foreach (var field in fields)
+        {
+            object val = field.GetValue(target);
+            if (val == null) continue;
+
+            if (IsMatchingOwner(val, owner))
+            {
+                return true;
+            }
+
+            if (val is Delegate childDel)
+            {
+                if (CheckDelegateOwnedBy(childDel, owner, visited, depth + 1))
+                {
+                    return true;
+                }
+            }
+            else if (val.GetType().IsClass && val.GetType() != typeof(string))
+            {
+                if (CheckClosureOwnedBy(val, owner, visited, depth + 1))
                 {
                     return true;
                 }
             }
         }
 
+        return false;
+    }
+
+    private static bool IsMatchingOwner(object target, object owner)
+    {
+        if (ReferenceEquals(target, owner))
+        {
+            return true;
+        }
+        if (target is UnityEngine.Object uoTarget && owner is UnityEngine.Object uoOwner)
+        {
+            return uoTarget == uoOwner;
+        }
         return false;
     }
     
