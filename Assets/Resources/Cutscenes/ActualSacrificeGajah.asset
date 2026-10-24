@@ -367,7 +367,7 @@ MonoBehaviour:
   - type: 10
     stepName: 
     targetID: mbok_randa
-    secondaryTargetID: mc_cegat
+    secondaryTargetID: mr_cegat
     textContent: 
     duration: 1
     delayBefore: 0
