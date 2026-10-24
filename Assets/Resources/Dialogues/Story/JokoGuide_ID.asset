@@ -16,8 +16,8 @@ MonoBehaviour:
   dialogueDescription: Pemandu perjalanan ke Desa Krandon
   dialogueEntries:
   - speakerName: Joko
-    dialogueText: Desa Krandon?, aku tahu tempat. Apa kamu perlu kesana nak?, aku
-      bisa menemanimu kesana kalau perlu.
+    dialogueText: Desa Krandon?, aku tahu tempatnya. Apa kamu perlu kesana nak?,
+      aku bisa menemanimu kesana kalau perlu.
     availableTimesOfDay: 000000000200000001000000
     isRepeatable: 0
     requiredFlags:
@@ -107,6 +107,7 @@ MonoBehaviour:
     isRepeatable: 0
     requiredFlags:
     - to_river
+    - npc_to_river
     flagsToAdd: []
     flagsToRemove: []
     hasChoices: 0

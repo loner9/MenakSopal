@@ -169,7 +169,7 @@ MonoBehaviour:
     dialogueOverride: {fileID: 0}
   - type: 13
     stepName: 
-    targetID: Dam
+    targetID: Damrill
     secondaryTargetID: 
     textContent: 
     duration: 1
@@ -235,7 +235,8 @@ MonoBehaviour:
     textContent: 
     duration: 1
     delayBefore: 0
-    flagsToSet: []
+    flagsToSet:
+    - actual_sacrifice_cutscene_complete
     flagsToRemove: []
     requiredFlags: []
     audioClip: {fileID: 0}

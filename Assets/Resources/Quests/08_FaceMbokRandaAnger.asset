@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 08_FaceMbokRandaAnger
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
   questID: face_mbok_randa_anger
-  questTitle: Kebenaran
+  questTitle: ...
   questDescription: Kebenaran yang terungkap...
   questType: 0
   questLevel: 8

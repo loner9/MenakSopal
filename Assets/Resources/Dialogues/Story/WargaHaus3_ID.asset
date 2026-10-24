@@ -106,6 +106,7 @@ MonoBehaviour:
     isRepeatable: 0
     requiredFlags:
     - to_river
+    - npc_to_river
     flagsToAdd: []
     flagsToRemove: []
     hasChoices: 0

@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ee7b598c5ab3ff4ca2f90f31e9bc917, type: 3}
   m_Name: CandraStudent_ID
   m_EditorClassIdentifier: 
-  npcName: Candra (Murid Padepokan)
+  npcName: Candra
   dialogueDescription: Murid yang loyal dan mendukung
   dialogueEntries:
-  - speakerName: Candra (Murid Padepokan)
+  - speakerName: Candra
     dialogueText: Kakak Menak, kami percaya pada visimu. Jika kakak bilang bendungan
       ini akan membantu orang, maka kami akan bekerja siang malam untuk membangunnya!
     availableTimesOfDay: 0000000001000000
@@ -30,7 +30,7 @@ MonoBehaviour:
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  - speakerName: Candra (Murid Padepokan)
+  - speakerName: Candra
     dialogueText: Gajah Putih?, aku kurang tahu kak...
     availableTimesOfDay: 0000000001000000
     isRepeatable: 0
@@ -44,7 +44,7 @@ MonoBehaviour:
     isImportantDialogue: 0
     pauseAfterDialogue: 0
   greetings:
-  - speakerName: Candra (Murid Padepokan)
+  - speakerName: Candra
     dialogueText: Selamat pagi kak Menak Sopal
     availableTimesOfDay: 01000000
     isRepeatable: 1
@@ -56,7 +56,7 @@ MonoBehaviour:
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  - speakerName: Candra (Murid Padepokan)
+  - speakerName: Candra
     dialogueText: Ah, terik sekali. Rasanya aku ingin tidur tiduran sajaa
     availableTimesOfDay: 00000000
     isRepeatable: 1
@@ -68,7 +68,7 @@ MonoBehaviour:
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  - speakerName: Candra (Murid Padepokan)
+  - speakerName: Candra
     dialogueText: Malam kak Menak Sopal
     availableTimesOfDay: 03000000
     isRepeatable: 1

@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ee7b598c5ab3ff4ca2f90f31e9bc917, type: 3}
   m_Name: BudiStudent_ID
   m_EditorClassIdentifier: 
-  npcName: Budi (Murid Padepokan)
+  npcName: Budi
   dialogueDescription: Murid yang mengamati fenomena aneh
   dialogueEntries:
-  - speakerName: Budi (Murid Padepokan)
+  - speakerName: Budi
     dialogueText: Sekarang semua bahan meterial terkumpul, mari kita selesaikan bendungan
       ini, Menak Sopal!
     availableTimesOfDay: 000000000200000001000000
@@ -30,7 +30,7 @@ MonoBehaviour:
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  - speakerName: Budi (Murid Padepokan)
+  - speakerName: Budi
     dialogueText: Bendungan ini terus rusak! Ada sesuatu yang tidak wajar tentang
       ini. Aku melihat riak aneh di air saat bendungan runtuh.
     availableTimesOfDay: 000000000200000001000000
@@ -45,7 +45,7 @@ MonoBehaviour:
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  - speakerName: Budi (Murid Padepokan)
+  - speakerName: Budi
     dialogueText: Kabar berlalu cepat nak, dan aku disini siap untuk membantu niat
       baikmu!
     availableTimesOfDay: 000000000200000001000000
@@ -60,7 +60,7 @@ MonoBehaviour:
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  - speakerName: Budi (Murid Padepokan)
+  - speakerName: Budi
     dialogueText: Kalau tentang jurus, aku pasti akan memberitahumu nak. Tapi Gajah
       Putih?, aku bahkan pertama kali ini mendegarnya
     availableTimesOfDay: 0000000001000000
@@ -75,7 +75,7 @@ MonoBehaviour:
     isImportantDialogue: 0
     pauseAfterDialogue: 0
   greetings:
-  - speakerName: Budi (Murid Padepokan)
+  - speakerName: Budi
     dialogueText: Pagi saudara seperguruanku!
     availableTimesOfDay: 01000000
     isRepeatable: 1
@@ -87,7 +87,7 @@ MonoBehaviour:
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  - speakerName: Budi (Murid Padepokan)
+  - speakerName: Budi
     dialogueText: Hari ini begitu terik, aku jadi semakin bersemangat. Bukankah seperti
       itu adik tingkat?!!
     availableTimesOfDay: 00000000
@@ -100,7 +100,7 @@ MonoBehaviour:
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  - speakerName: Budi (Murid Padepokan)
+  - speakerName: Budi
     dialogueText: Aku begitu lelah, menak sopal...
     availableTimesOfDay: 03000000
     isRepeatable: 1

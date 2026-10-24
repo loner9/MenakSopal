@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ee7b598c5ab3ff4ca2f90f31e9bc917, type: 3}
   m_Name: AndiStudent_ID
   m_EditorClassIdentifier: 
-  npcName: Andi (Murid Padepokan)
+  npcName: Andi
   dialogueDescription: Murid padepokan yang bersemangat membantu
   dialogueEntries:
-  - speakerName: Andi (Murid Padepokan)
+  - speakerName: Andi
     dialogueText: Menak Sopal! Aku dengar tentang rencana pembangungan bendungan.
       Bisakah aku ikut membantumu?
     availableTimesOfDay: 0100000000000000
@@ -51,7 +51,7 @@ MonoBehaviour:
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  - speakerName: Andi (Murid Padepokan)
+  - speakerName: Andi
     dialogueText: Hmm, tempat ini memang agak berbahaya. Aku akan membangun pagar
       dan membersihkan tempat ini agar lebih aman. Jika ada sesuatu berkabar saja
       ya!
@@ -87,7 +87,7 @@ MonoBehaviour:
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  - speakerName: Andi (Murid Padepokan)
+  - speakerName: Andi
     dialogueText: Syukurlah bendungan ini akhirnya selesai kita bangun. Walau entah
       mengapa tadi bangunan ini roboh terus menerus. Semoga kali ini kita benar benar
       menyelesaikan bangunan ini, Menak Sopal...
@@ -124,7 +124,7 @@ MonoBehaviour:
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  - speakerName: Andi (Murid Padepokan)
+  - speakerName: Andi
     dialogueText: hmm, Gajah Putih. Setahuku itu ada di desa Krandon, tapi aku tidak
       tahu untuk kesana...
     availableTimesOfDay: 0100000000000000
@@ -140,7 +140,7 @@ MonoBehaviour:
     isImportantDialogue: 0
     pauseAfterDialogue: 0
   greetings:
-  - speakerName: Andi (Murid Padepokan)
+  - speakerName: Andi
     dialogueText: Pagi menak sopal!
     availableTimesOfDay: 01000000
     isRepeatable: 1
@@ -152,7 +152,7 @@ MonoBehaviour:
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  - speakerName: Andi (Murid Padepokan)
+  - speakerName: Andi
     dialogueText: Terik matahari bukan alasan untuk bermalas malasan!
     availableTimesOfDay: 00000000
     isRepeatable: 1
@@ -164,7 +164,7 @@ MonoBehaviour:
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  - speakerName: Andi (Murid Padepokan)
+  - speakerName: Andi
     dialogueText: Ah, malam menak sopal
     availableTimesOfDay: 03000000
     isRepeatable: 1
