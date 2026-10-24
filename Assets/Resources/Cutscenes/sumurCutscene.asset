@@ -202,4 +202,4 @@ MonoBehaviour:
   disablePlayerInput: 1
   flagsOnStart: []
   flagsOnComplete: []
-  autoSaveTiming: 1
+  autoSaveTiming: 2
