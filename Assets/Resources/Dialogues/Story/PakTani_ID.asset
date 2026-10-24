@@ -13,78 +13,117 @@ MonoBehaviour:
   m_Name: PakTani_ID
   m_EditorClassIdentifier: 
   npcName: Pak Tani
-  dialogueDescription: Petani desa, menyediakan quest pertanian dan informasi bercocok
-    tanam padi
+  dialogueDescription: Petani desa
   dialogueEntries:
   - speakerName: Pak Tani
-    dialogueText: Selamat pagi, anak muda! Embun pagi ini sangat cocok untuk menanam
-      hari ini. Apa kamu ke sini untuk belajar bertani?
-    availableTimesOfDay: 01000000
-    isRepeatable: 1
-    requiredFlags: []
+    dialogueText: Menak Sopal, bagaimana kabarmu
+    availableTimesOfDay: 010000000200000000000000
+    isRepeatable: 0
+    requiredFlags:
+    - actual_sacrifice_cutscene_complete
     flagsToAdd: []
     flagsToRemove: []
-    hasChoices: 1
-    choices:
-    - choiceText: Bisakah Pak mengajarkan saya bertani padi?
-      requiredFlags: []
-      availableTimesOfDay: 
-      isRepeatable: 1
-      flagsToAdd: []
-      flagsToRemove: []
-      targetDialogueIndex: -1
-      response:
-        speakerName: Pak Tani
-        responseText: Padi butuh air, kesabaran, dan rasa hormat pada tanah. Kalau
-          kamu mau bantu di sawah, Pak akan ajari semuanya!
-        conversationBubbleSprite: {fileID: 0}
-        pauseAfterResponse: 0
-        continueToNext: 1
-        nextDialogueIndex: -1
-      questToStart: 
-      questToComplete: 
-      objectiveToComplete: 
-      questForObjective: 
-      isImportantChoice: 0
-      choiceColor: {r: 1, g: 1, b: 1, a: 1}
+    hasChoices: 0
+    choices: []
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
+  - speakerName: Menak Sopal
+    dialogueText: Kabar saya baik pak, bagaimana kabar panjenengan??
+    availableTimesOfDay: 010000000200000000000000
+    isRepeatable: 0
+    requiredFlags:
+    - actual_sacrifice_cutscene_complete
+    flagsToAdd: []
+    flagsToRemove: []
+    hasChoices: 0
+    choices: []
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
   - speakerName: Pak Tani
-    dialogueText: Musim panen sudah tiba! Pak butuh tangan muda yang kuat untuk bantu
-      kumpulkan padi. Mau bantu Pak?
-    availableTimesOfDay: 0100000000000000
-    isRepeatable: 1
-    requiredFlags: []
+    dialogueText: Ohh, kabar saya baik nak. Apalagi semenjak air di pemukiman ini
+      mulai bangkit lagi
+    availableTimesOfDay: 010000000200000000000000
+    isRepeatable: 0
+    requiredFlags:
+    - actual_sacrifice_cutscene_complete
     flagsToAdd: []
     flagsToRemove: []
-    hasChoices: 1
-    choices:
-    - choiceText: Saya akan bantu panen
-      requiredFlags: []
-      availableTimesOfDay: 
-      isRepeatable: 1
-      flagsToAdd:
-      - pak_tani_harvest_accepted
-      flagsToRemove: []
-      targetDialogueIndex: -1
-      response:
-        speakerName: 
-        responseText: 
-        conversationBubbleSprite: {fileID: 0}
-        pauseAfterResponse: 0
-        continueToNext: 1
-        nextDialogueIndex: -1
-      questToStart: village_rice_harvest
-      questToComplete: 
-      objectiveToComplete: 
-      questForObjective: 
-      isImportantChoice: 0
-      choiceColor: {r: 1, g: 1, b: 1, a: 1}
+    hasChoices: 0
+    choices: []
     conversationBubbleSprite: {fileID: 0}
     isImportantDialogue: 0
     pauseAfterDialogue: 0
-  greetings: []
+  - speakerName: Pak Tani
+    dialogueText: Tanaman diladang bisa tumbuh dan semoga panennya melimpah. Terimakasih
+      atas dam yang kamu bangun nak!
+    availableTimesOfDay: 010000000200000000000000
+    isRepeatable: 0
+    requiredFlags:
+    - actual_sacrifice_cutscene_complete
+    flagsToAdd: []
+    flagsToRemove: []
+    hasChoices: 0
+    choices: []
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
+  - speakerName: Menak Sopal
+    dialogueText: Iya pak, sama sama. Saya tidak membangun bendungan itu sendirian
+      pak, tanpa bantuan saudara perguruan dan pemuda pemuda disini, saya tidak bisa
+      apa apa.
+    availableTimesOfDay: 010000000200000000000000
+    isRepeatable: 0
+    requiredFlags:
+    - actual_sacrifice_cutscene_complete
+    flagsToAdd: []
+    flagsToRemove: []
+    hasChoices: 0
+    choices: []
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
+  - speakerName: Menak Sopal
+    dialogueText: Syukurlah jika bendungan yang kami bangun bisa bermanfaat ya pak.
+      Saya ingin kembali ke padepokan dulu.
+    availableTimesOfDay: 010000000200000000000000
+    isRepeatable: 0
+    requiredFlags:
+    - actual_sacrifice_cutscene_complete
+    flagsToAdd: []
+    flagsToRemove: []
+    hasChoices: 0
+    choices: []
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
+  - speakerName: Pak Tani
+    dialogueText: Baik nak, sampaikan salamku kepada Guru dan ibumu ya
+    availableTimesOfDay: 010000000200000000000000
+    isRepeatable: 0
+    requiredFlags:
+    - actual_sacrifice_cutscene_complete
+    flagsToAdd: []
+    flagsToRemove: []
+    hasChoices: 0
+    choices: []
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
+  greetings:
+  - speakerName: Pak Tani
+    dialogueText: Halo nak
+    availableTimesOfDay: 000000000100000002000000
+    isRepeatable: 0
+    requiredFlags: []
+    flagsToAdd: []
+    flagsToRemove: []
+    hasChoices: 0
+    choices: []
+    conversationBubbleSprite: {fileID: 0}
+    isImportantDialogue: 0
+    pauseAfterDialogue: 0
   farewells: []
   defaultConversationBubble: {fileID: 0}
   loopDialogue: 0
