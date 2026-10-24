@@ -186,7 +186,7 @@ MonoBehaviour:
     availableTimesOfDay: 0000000001000000
     isRepeatable: 0
     requiredFlags:
-    - mbok_randa_angry
+    - facing_mbok_randa_active
     flagsToAdd: []
     flagsToRemove: []
     hasChoices: 0
@@ -219,7 +219,7 @@ MonoBehaviour:
     availableTimesOfDay: 0000000001000000
     isRepeatable: 0
     requiredFlags:
-    - mbok_randa_angry
+    - facing_mbok_randa_active
     - menak_menjawab
     flagsToAdd: []
     flagsToRemove: []
