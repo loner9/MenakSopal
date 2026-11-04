@@ -255,7 +255,7 @@ MonoBehaviour:
     flagsToRemove: []
     requiredFlags: []
     audioClip: {fileID: 0}
-    waitForCompletion: 1
+    waitForCompletion: 0
     timeOfDay: 0
     shakeIntensity: 1
     dialogueOverride: {fileID: 0}
@@ -270,7 +270,7 @@ MonoBehaviour:
     flagsToRemove: []
     requiredFlags: []
     audioClip: {fileID: 0}
-    waitForCompletion: 1
+    waitForCompletion: 0
     timeOfDay: 0
     shakeIntensity: 1
     dialogueOverride: {fileID: 0}
@@ -285,7 +285,7 @@ MonoBehaviour:
     flagsToRemove: []
     requiredFlags: []
     audioClip: {fileID: 0}
-    waitForCompletion: 1
+    waitForCompletion: 0
     timeOfDay: 0
     shakeIntensity: 1
     dialogueOverride: {fileID: 0}
@@ -300,7 +300,7 @@ MonoBehaviour:
     flagsToRemove: []
     requiredFlags: []
     audioClip: {fileID: 0}
-    waitForCompletion: 1
+    waitForCompletion: 0
     timeOfDay: 0
     shakeIntensity: 1
     dialogueOverride: {fileID: 0}
@@ -315,7 +315,7 @@ MonoBehaviour:
     flagsToRemove: []
     requiredFlags: []
     audioClip: {fileID: 0}
-    waitForCompletion: 1
+    waitForCompletion: 0
     timeOfDay: 0
     shakeIntensity: 1
     dialogueOverride: {fileID: 0}
@@ -330,7 +330,7 @@ MonoBehaviour:
     flagsToRemove: []
     requiredFlags: []
     audioClip: {fileID: 0}
-    waitForCompletion: 1
+    waitForCompletion: 0
     timeOfDay: 0
     shakeIntensity: 1
     dialogueOverride: {fileID: 0}
@@ -345,7 +345,7 @@ MonoBehaviour:
     flagsToRemove: []
     requiredFlags: []
     audioClip: {fileID: 0}
-    waitForCompletion: 1
+    waitForCompletion: 0
     timeOfDay: 0
     shakeIntensity: 1
     dialogueOverride: {fileID: 0}
@@ -360,7 +360,7 @@ MonoBehaviour:
     flagsToRemove: []
     requiredFlags: []
     audioClip: {fileID: 0}
-    waitForCompletion: 1
+    waitForCompletion: 0
     timeOfDay: 0
     shakeIntensity: 1
     dialogueOverride: {fileID: 0}
@@ -375,7 +375,7 @@ MonoBehaviour:
     flagsToRemove: []
     requiredFlags: []
     audioClip: {fileID: 0}
-    waitForCompletion: 1
+    waitForCompletion: 0
     timeOfDay: 0
     shakeIntensity: 1
     dialogueOverride: {fileID: 0}

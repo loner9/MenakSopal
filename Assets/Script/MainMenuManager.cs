@@ -15,6 +15,7 @@ public class MainMenuManager : MonoBehaviour
     public Button startNewGameButton;
     public Button continueGameButton;
     public Button settingsButton;
+    public Button creditsButton;
     public Button exitGameButton;
 
 
@@ -93,6 +94,7 @@ public class MainMenuManager : MonoBehaviour
         Debug.Log($"  - Start New Game Button: {(startNewGameButton != null ? "ASSIGNED" : "NULL")}");
         Debug.Log($"  - Continue Game Button: {(continueGameButton != null ? "ASSIGNED" : "NULL")}");
         Debug.Log($"  - Settings Button: {(settingsButton != null ? "ASSIGNED" : "NULL")}");
+        Debug.Log($"  - Credits Button: {(creditsButton != null ? "ASSIGNED" : "NULL")}");
         Debug.Log($"  - Exit Button: {(exitGameButton != null ? "ASSIGNED" : "NULL")}");
 
         // Setup button events
@@ -120,7 +122,7 @@ public class MainMenuManager : MonoBehaviour
             Debug.LogWarning("continueGameButton is NULL - assign it if you want continue functionality");
         }
 
-
+        if (creditsButton) creditsButton.onClick.AddListener(OnCreditsClicked);
         if (settingsButton) settingsButton.onClick.AddListener(OnSettingsClicked);
         if (closeSettingsButton) closeSettingsButton.onClick.AddListener(OnCloseSettingsClicked);
         if (exitGameButton) exitGameButton.onClick.AddListener(OnExitGameClicked);
@@ -271,6 +273,11 @@ public class MainMenuManager : MonoBehaviour
         ToggleSettingsPanel();
     }
 
+    void OnCreditsClicked()
+    {
+        OpenCreditScene();
+    }
+
 
     void OnCloseSettingsClicked()
     {
@@ -361,6 +368,10 @@ public class MainMenuManager : MonoBehaviour
         // Save system will handle scene loading automatically
     }
 
+    void OpenCreditScene()
+    {
+        SceneManager.LoadScene("CreditScene");
+    }
 
     void ClearAllSaveData()
     {

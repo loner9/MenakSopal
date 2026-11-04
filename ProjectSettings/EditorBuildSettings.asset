@@ -23,6 +23,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SpiritualPlane.unity
     guid: b5fc70946081f484dbe23bad0f4d2dcf
+  - enabled: 1
+    path: Assets/Scenes/RunScene.unity
+    guid: 4942c618f87fda840affe5b9b11fc231
+  - enabled: 1
+    path: Assets/Scenes/CreditScene.unity
+    guid: 01c1748e1441ecb4daea540ebd034ee5
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 99f9c9493070a9d4c979a8fec7c5a8d3, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bfeb14ab10a76148b5ce9c06059f6a1, type: 3}

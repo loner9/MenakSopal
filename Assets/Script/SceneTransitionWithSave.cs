@@ -110,7 +110,7 @@ public class SceneTransitionWithSave : MonoBehaviour
         Debug.Log($"[SceneTransition] Preparing transition to: {targetScene}");
         
         // Auto-save before transition
-        if (autoSaveBeforeTransition && ShouldSaveForTransition())
+        if (autoSaveBeforeTransition && ShouldSaveForTransition() && GameSaveManager.Instance != null)
         {
             bool saveSuccess = GameSaveManager.Instance.AutoSave($"BeforeScene_{targetScene}");
             if (saveSuccess)
@@ -133,6 +133,9 @@ public class SceneTransitionWithSave : MonoBehaviour
     bool ShouldSaveForTransition()
     {
         if (!saveOnlyIfProgressed) return true;
+        
+        // If no specific flags are configured, default to saving
+        if (importantFlags == null || importantFlags.Length == 0) return true;
         
         // Check if any important story flags are set
         var npcInteractionSystem = FindObjectOfType<NPCInteractionSystem>();

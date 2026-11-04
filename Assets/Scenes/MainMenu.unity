@@ -4854,6 +4854,7 @@ MonoBehaviour:
   startNewGameButton: {fileID: 1696930228}
   continueGameButton: {fileID: 1342884249}
   settingsButton: {fileID: 905300142}
+  creditsButton: {fileID: 525183437}
   exitGameButton: {fileID: 88876055}
   continueInfoPanel: {fileID: 0}
   continueSceneText: {fileID: 0}
