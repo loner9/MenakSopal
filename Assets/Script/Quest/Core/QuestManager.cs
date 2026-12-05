@@ -596,6 +596,76 @@ public class QuestManager : MonoBehaviour
         Debug.Log("All quests have been reset");
     }
 
+    /// <summary>
+    /// Forces a quest into a specific status and marks specified (or all) objectives completed
+    /// without firing per-flag or cutscene side effects. Used by StoryProgressionService.
+    /// </summary>
+    public bool ForceSetQuestStateSilently(string questID, QuestStatus status, IEnumerable<string> completedObjectiveIDs = null)
+    {
+        if (string.IsNullOrEmpty(questID)) return false;
+
+        QuestData quest = GetQuestByID(questID);
+        if (quest == null)
+        {
+            Debug.LogWarning($"[QuestManager] ForceSetQuestStateSilently: Quest '{questID}' not found in availableQuests.");
+            return false;
+        }
+
+        activeQuests.Remove(quest);
+        completedQuests.Remove(quest);
+        failedQuests.Remove(quest);
+
+        quest.status = status;
+
+        HashSet<string> completedSet = completedObjectiveIDs != null
+            ? new HashSet<string>(completedObjectiveIDs)
+            : null;
+
+        if (quest.objectives != null)
+        {
+            foreach (var obj in quest.objectives)
+            {
+                if (status == QuestStatus.Completed)
+                {
+                    obj.isCompleted = true;
+                    obj.currentAmount = obj.targetAmount;
+                }
+                else if (status == QuestStatus.Active)
+                {
+                    bool done = completedSet != null && completedSet.Contains(obj.objectiveID);
+                    obj.isCompleted = done;
+                    obj.currentAmount = done ? obj.targetAmount : 0;
+                }
+                else
+                {
+                    obj.isCompleted = false;
+                    obj.currentAmount = 0;
+                }
+            }
+        }
+
+        switch (status)
+        {
+            case QuestStatus.Active:
+                quest.startTime = Time.time;
+                activeQuests.Add(quest);
+                break;
+            case QuestStatus.Completed:
+                completedQuests.Add(quest);
+                break;
+            case QuestStatus.Failed:
+                failedQuests.Add(quest);
+                break;
+        }
+
+        QuestEvents.InvokeQuestDataLoaded();
+        return true;
+    }
+
+    private void DummyEndOfResetAllQuests()
+    {
+    }
+
     #endregion
 
     private void OnDestroy()

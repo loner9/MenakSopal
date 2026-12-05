@@ -1184,6 +1184,12 @@ public class GameSystemsManager : MonoBehaviour
         LogReaction("Story completion sequence finished - returned to main menu");
     }
 
+    public void SetCameraConfinerByName(string confinerName)
+    {
+        if (string.IsNullOrEmpty(confinerName)) return;
+        UpdateCameraBound(setCameraConfiner(confinerName));
+    }
+
     private Collider2D setCameraConfiner(string confinerName)
     {
         GameObject[] cameraConfiner = GameObject.FindGameObjectsWithTag("Confiner");

@@ -314,6 +314,7 @@ GameObject:
   - component: {fileID: 23676054}
   - component: {fileID: 23676055}
   - component: {fileID: 23676056}
+  - component: {fileID: 23676057}
   m_Layer: 0
   m_Name: GameSystemManager
   m_TagString: Untagged
@@ -733,6 +734,27 @@ MonoBehaviour:
   pauseKey: 27
   manageCursor: 0
   mainMenuSceneName: MainMenu
+--- !u!114 &23676057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 23676039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3ab24faad1d8b540957166148516a9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenakSopal.Cutscenes.CutsceneStepScreenshotter
+  captureEnabled: 1
+  captureTiming: 0
+  captureDelaySeconds: 0.1
+  cutsceneIdFilter: 
+  outputFolderName: CutsceneScreenshots
+  zeroPadDigits: 2
+  oneBasedStepNumber: 0
+  superSize: 1
+  logCaptures: 1
 --- !u!1 &25692996
 GameObject:
   m_ObjectHideFlags: 0
@@ -5799,7 +5821,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 50.35
+  m_fontSize: 50.4
   m_fontSizeBase: 28
   m_fontWeight: 400
   m_enableAutoSizing: 1

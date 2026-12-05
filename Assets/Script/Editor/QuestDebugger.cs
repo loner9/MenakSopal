@@ -6,8 +6,9 @@ using System.Linq;
 #if UNITY_EDITOR
 
 /// <summary>
-/// Debug tool for testing quest system and managing quest states
-/// Allows activating quests, completing objectives, and managing quest progress
+/// Debug tool for testing quest system and managing quest states.
+/// Integrated with StoryProgressionService so jumping to any quest or objective
+/// automatically sets up all normal-play flags, expired flags, used dialogues, and world props.
 /// Access via Tools -> Trenggalek Game -> Quest Debugger
 /// </summary>
 public class QuestDebugger : EditorWindow
@@ -17,7 +18,7 @@ public class QuestDebugger : EditorWindow
     {
         var window = EditorWindow.GetWindow<QuestDebugger>();
         window.titleContent = new GUIContent("Quest Debugger");
-        window.minSize = new Vector2(700, 500);
+        window.minSize = new Vector2(760, 520);
     }
 
     private Vector2 scrollPosition;
@@ -36,8 +37,9 @@ public class QuestDebugger : EditorWindow
     private bool showQuestDetails = false;
 
     // UI State
-    private bool showCompletedQuests = false;
-    private bool showFailedQuests = false;
+    private bool showCompletedQuests = true;
+    private bool showFailedQuests = true;
+    private bool teleportOnNormalPlayJump = true;
     private bool autoRefresh = true;
     private float lastRefreshTime = 0f;
     private const float REFRESH_INTERVAL = 1f;
@@ -75,18 +77,18 @@ public class QuestDebugger : EditorWindow
         EditorGUILayout.Space(5);
 
         DrawHeader();
-        EditorGUILayout.Space(10);
+        EditorGUILayout.Space(8);
 
         DrawControls();
-        EditorGUILayout.Space(10);
+        EditorGUILayout.Space(8);
 
         DrawQuestOverview();
-        EditorGUILayout.Space(10);
+        EditorGUILayout.Space(8);
 
         EditorGUILayout.BeginHorizontal();
 
         // Left panel - Quest list
-        EditorGUILayout.BeginVertical(GUILayout.Width(position.width * 0.45f));
+        EditorGUILayout.BeginVertical(GUILayout.Width(position.width * 0.46f));
         DrawQuestList();
         EditorGUILayout.EndVertical();
 
@@ -98,7 +100,7 @@ public class QuestDebugger : EditorWindow
         }
         else
         {
-            EditorGUILayout.HelpBox("Select a quest from the list to view details and controls", MessageType.Info);
+            EditorGUILayout.HelpBox("Select a quest from the list to view details, objectives, and Normal-Play Jump controls.", MessageType.Info);
         }
         EditorGUILayout.EndVertical();
 
@@ -112,6 +114,11 @@ public class QuestDebugger : EditorWindow
         GUILayout.BeginHorizontal(EditorStyles.toolbar);
         GUILayout.Label("Quest Debugger", EditorStyles.boldLabel);
         GUILayout.FlexibleSpace();
+
+        if (GUILayout.Button("Open Story Checkpoint Debugger", EditorStyles.toolbarButton))
+        {
+            StoryProgressionDebugger.ShowWindow();
+        }
 
         autoRefresh = GUILayout.Toggle(autoRefresh, "Auto-Refresh", EditorStyles.toolbarButton);
 
@@ -158,7 +165,7 @@ public class QuestDebugger : EditorWindow
         GUILayout.Label("Search:", GUILayout.Width(50));
         searchText = EditorGUILayout.TextField(searchText, GUILayout.Width(150));
 
-        GUILayout.Space(20);
+        GUILayout.Space(15);
 
         // Type filter
         GUILayout.Label("Type:", GUILayout.Width(40));
@@ -169,12 +176,15 @@ public class QuestDebugger : EditorWindow
             filterByType = (QuestType)(-1);
         }
 
+        GUILayout.Space(15);
+        teleportOnNormalPlayJump = EditorGUILayout.ToggleLeft("Teleport Player on Normal-Play Jump", teleportOnNormalPlayJump, GUILayout.Width(235));
+
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
 
         GUILayout.BeginHorizontal();
         showOnlyActive = EditorGUILayout.Toggle("Show Only Active", showOnlyActive);
-        showOnlyAvailable = EditorGUILayout.Toggle("Show Only Available", showOnlyAvailable);
+        showOnlyAvailable = EditorGUILayout.Toggle("Show Only Flag-Ready", showOnlyAvailable);
         showCompletedQuests = EditorGUILayout.Toggle("Show Completed", showCompletedQuests);
         showFailedQuests = EditorGUILayout.Toggle("Show Failed", showFailedQuests);
         GUILayout.EndHorizontal();
@@ -202,9 +212,8 @@ public class QuestDebugger : EditorWindow
         // Failed Quests
         DrawOverviewBox("Failed", questManager.FailedQuests.Count.ToString(), new Color(0.8f, 0.3f, 0.3f));
 
-        // Available Quests
-        int availableCount = questManager.GetAvailableQuests().Count;
-        DrawOverviewBox("Available", availableCount.ToString(), new Color(0.8f, 0.8f, 0.3f));
+        // Total Quests
+        DrawOverviewBox("Total Registered", questManager.availableQuests.Count.ToString(), new Color(0.8f, 0.8f, 0.3f));
 
         GUILayout.EndHorizontal();
     }
@@ -228,7 +237,7 @@ public class QuestDebugger : EditorWindow
 
     private void DrawQuestList()
     {
-        EditorGUILayout.LabelField("Quest List", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Quest List (All Story & Side Quests)", EditorStyles.boldLabel);
 
         if (!Application.isPlaying || questManager == null)
         {
@@ -285,7 +294,7 @@ public class QuestDebugger : EditorWindow
         }
 
         GUILayout.BeginHorizontal();
-        GUILayout.Label($"[{quest.questType}] {quest.status}", EditorStyles.miniLabel);
+        GUILayout.Label($"[{quest.questType}] {quest.status} ({quest.questID})", EditorStyles.miniLabel);
 
         if (quest.status == QuestStatus.Active)
         {
@@ -311,12 +320,22 @@ public class QuestDebugger : EditorWindow
 
     private void DrawQuickActionButtons(QuestData quest)
     {
-        GUILayout.BeginVertical(GUILayout.Width(80));
+        GUILayout.BeginVertical(GUILayout.Width(115));
+
+        Color prevBg = GUI.backgroundColor;
+        GUI.backgroundColor = new Color(0.35f, 0.85f, 0.45f);
+        if (GUILayout.Button("⚡ Normal-Play", EditorStyles.miniButton))
+        {
+            StoryProgressionService.JumpToQuest(quest.questID, 0, teleportOnNormalPlayJump);
+            selectedQuest = quest;
+            showQuestDetails = true;
+        }
+        GUI.backgroundColor = prevBg;
 
         switch (quest.status)
         {
             case QuestStatus.NotStarted:
-                if (GUILayout.Button("Start", EditorStyles.miniButtonMid))
+                if (GUILayout.Button("Raw Start", EditorStyles.miniButtonMid))
                 {
                     questManager.StartQuest(quest);
                 }
@@ -326,10 +345,6 @@ public class QuestDebugger : EditorWindow
                 if (GUILayout.Button("Complete", EditorStyles.miniButtonMid))
                 {
                     questManager.CompleteQuest(quest);
-                }
-                if (GUILayout.Button("Fail", EditorStyles.miniButtonMid))
-                {
-                    questManager.FailQuest(quest);
                 }
                 break;
 
@@ -367,9 +382,29 @@ public class QuestDebugger : EditorWindow
 
         GUILayout.BeginVertical();
         EditorGUILayout.LabelField(selectedQuest.questTitle, EditorStyles.boldLabel);
-        EditorGUILayout.LabelField($"{selectedQuest.questType} Quest | Level {selectedQuest.questLevel}", EditorStyles.miniLabel);
+        EditorGUILayout.LabelField($"{selectedQuest.questType} Quest | ID: {selectedQuest.questID}", EditorStyles.miniLabel);
         GUILayout.EndVertical();
         GUILayout.EndHorizontal();
+
+        EditorGUILayout.Space(5);
+
+        // Matched Normal-Play Checkpoint Box
+        var matchedCheckpoint = StoryProgressionService.GetCheckpointForQuest(selectedQuest.questID);
+        if (matchedCheckpoint != null)
+        {
+            GUILayout.BeginVertical(EditorStyles.helpBox);
+            EditorGUILayout.LabelField($"Matched Story Checkpoint: {matchedCheckpoint.title}", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(matchedCheckpoint.description, EditorStyles.wordWrappedMiniLabel);
+
+            Color prevBg = GUI.backgroundColor;
+            GUI.backgroundColor = new Color(0.35f, 0.85f, 0.45f);
+            if (GUILayout.Button("⚡ Jump to This Quest with Full Normal-Play Setup (Flags + Dialogues + World + Pos)", GUILayout.Height(26)))
+            {
+                StoryProgressionService.JumpToQuest(selectedQuest.questID, 0, teleportOnNormalPlayJump);
+            }
+            GUI.backgroundColor = prevBg;
+            GUILayout.EndVertical();
+        }
 
         EditorGUILayout.Space(5);
 
@@ -443,13 +478,13 @@ public class QuestDebugger : EditorWindow
             return;
         }
 
-        foreach (var objective in selectedQuest.objectives)
+        for (int i = 0; i < selectedQuest.objectives.Count; i++)
         {
-            DrawObjectiveItem(objective);
+            DrawObjectiveItem(selectedQuest.objectives[i], i);
         }
     }
 
-    private void DrawObjectiveItem(QuestObjective objective)
+    private void DrawObjectiveItem(QuestObjective objective, int objectiveIndex)
     {
         var bgColor = GUI.backgroundColor;
         GUI.backgroundColor = objective.isCompleted ? new Color(0.3f, 0.8f, 0.3f, 0.3f) : Color.white;
@@ -477,10 +512,14 @@ public class QuestDebugger : EditorWindow
         GUILayout.BeginVertical();
 
         var labelStyle = objective.isCompleted ? EditorStyles.boldLabel : EditorStyles.label;
-        EditorGUILayout.LabelField(objective.description, labelStyle);
+        EditorGUILayout.LabelField($"#{objectiveIndex + 1}: {objective.description}", labelStyle);
 
         GUILayout.BeginHorizontal();
-        EditorGUILayout.LabelField($"[{objective.type}]", EditorStyles.miniLabel, GUILayout.Width(100));
+        EditorGUILayout.LabelField($"[{objective.type}] ID: {objective.objectiveID}", EditorStyles.miniLabel, GUILayout.Width(200));
+        if (!string.IsNullOrEmpty(objective.flagToSetOnComplete))
+        {
+            EditorGUILayout.LabelField($"Sets Flag: {objective.flagToSetOnComplete}", EditorStyles.miniLabel);
+        }
         if (objective.isOptional)
         {
             GUI.color = Color.yellow;
@@ -514,7 +553,12 @@ public class QuestDebugger : EditorWindow
         GUILayout.FlexibleSpace();
 
         // Actions
-        GUILayout.BeginVertical(GUILayout.Width(80));
+        GUILayout.BeginVertical(GUILayout.Width(105));
+        if (GUILayout.Button("⚡ Jump to Step", EditorStyles.miniButton))
+        {
+            StoryProgressionService.JumpToQuest(selectedQuest.questID, objectiveIndex, teleportOnNormalPlayJump);
+        }
+
         if (!objective.isCompleted && selectedQuest.status == QuestStatus.Active)
         {
             if (GUILayout.Button("Complete", EditorStyles.miniButton))
@@ -550,7 +594,7 @@ public class QuestDebugger : EditorWindow
         switch (selectedQuest.status)
         {
             case QuestStatus.NotStarted:
-                if (GUILayout.Button("Start Quest", GUILayout.Height(30)))
+                if (GUILayout.Button("Start Quest (Raw)", GUILayout.Height(30)))
                 {
                     questManager.StartQuest(selectedQuest);
                 }
@@ -606,8 +650,12 @@ public class QuestDebugger : EditorWindow
     {
         if (Application.isPlaying)
         {
-            questManager = QuestManager.Instance;
-            interactionSystem = FindObjectOfType<NPCInteractionSystem>();
+            questManager = QuestManager.Instance != null
+                ? QuestManager.Instance
+                : FindFirstObjectByType<QuestManager>();
+            interactionSystem = NPCInteractionSystem.Instance != null
+                ? NPCInteractionSystem.Instance
+                : FindFirstObjectByType<NPCInteractionSystem>();
         }
         else
         {
@@ -623,27 +671,23 @@ public class QuestDebugger : EditorWindow
 
         var allQuests = new List<QuestData>();
 
-        // Gather quests based on filter settings
-        allQuests.AddRange(questManager.ActiveQuests);
-
-        if (!showOnlyActive)
+        if (showOnlyActive)
         {
-            // Add available quests (not started)
-            foreach (var quest in questManager.GetAvailableQuests())
+            allQuests.AddRange(questManager.ActiveQuests);
+        }
+        else
+        {
+            // Include all registered quests so locked quests are also visible and jumpable!
+            if (questManager.availableQuests != null)
             {
-                if (!allQuests.Contains(quest))
+                foreach (var quest in questManager.availableQuests)
+                {
+                    if (quest == null) continue;
+                    if (!showCompletedQuests && quest.status == QuestStatus.Completed) continue;
+                    if (!showFailedQuests && quest.status == QuestStatus.Failed) continue;
                     allQuests.Add(quest);
+                }
             }
-        }
-
-        if (showCompletedQuests)
-        {
-            allQuests.AddRange(questManager.CompletedQuests);
-        }
-
-        if (showFailedQuests)
-        {
-            allQuests.AddRange(questManager.FailedQuests);
         }
 
         var filtered = allQuests.AsEnumerable();
@@ -652,9 +696,9 @@ public class QuestDebugger : EditorWindow
         if (!string.IsNullOrEmpty(searchText))
         {
             filtered = filtered.Where(q =>
-                q.questTitle.ToLower().Contains(searchText.ToLower()) ||
-                q.questDescription.ToLower().Contains(searchText.ToLower()) ||
-                q.questID.ToLower().Contains(searchText.ToLower())
+                (q.questTitle != null && q.questTitle.ToLower().Contains(searchText.ToLower())) ||
+                (q.questDescription != null && q.questDescription.ToLower().Contains(searchText.ToLower())) ||
+                (q.questID != null && q.questID.ToLower().Contains(searchText.ToLower()))
             );
         }
 

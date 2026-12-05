@@ -51,6 +51,8 @@ namespace MenakSopal.Cutscenes
         public int CurrentStepIndex => currentStepIndex;
         /// <summary>Current alpha of the fade canvas (0=transparent, 1=black).</summary>
         public float FadeCanvasAlpha => fadeCanvasGroup != null ? fadeCanvasGroup.alpha : 0f;
+        /// <summary>When true, HandleFlagAdded will ignore flag additions (used during bulk story checkpoint jumps).</summary>
+        public bool SuppressAutoTrigger { get; set; } = false;
 
         void Awake()
         {
@@ -133,6 +135,11 @@ namespace MenakSopal.Cutscenes
 
 
             // Search for cutscenes that trigger on this flag in Resources/Cutscenes
+            if (SuppressAutoTrigger)
+            {
+                return;
+            }
+
             CutsceneData[] allCutscenes = Resources.LoadAll<CutsceneData>("Cutscenes");
             
             // Get current flags for requirement checking
@@ -275,6 +282,30 @@ namespace MenakSopal.Cutscenes
         /// <summary>
         /// Skip the current cutscene (if skippable)
         /// </summary>
+        public void StopAllAndClearQueue()
+        {
+            cutsceneQueue.Clear();
+            isWaitingForInput = false;
+
+            if (isPlaying)
+            {
+                if (playbackCoroutine != null)
+                {
+                    StopCoroutine(playbackCoroutine);
+                    playbackCoroutine = null;
+                }
+
+                CleanupAfterCutscene();
+                currentCutscene = null;
+                isPlaying = false;
+            }
+        }
+
+        public void SetSceneGameObjectActive(string targetIdentifier, bool enable)
+        {
+            SetGameObjectActive(targetIdentifier, enable);
+        }
+
         public void SkipCutscene()
         {
             if (!isPlaying || currentCutscene == null)

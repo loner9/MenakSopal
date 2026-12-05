@@ -1,14 +1,16 @@
-using UnityEngine;
-using UnityEditor;
+using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
+using MenakSopal.Cutscenes;
+using UnityEditor;
+using UnityEngine;
 
 #if UNITY_EDITOR
 
 /// <summary>
-/// Debug tool for testing story progression and flag states in the Trenggalek folklore game
-/// Allows setting flags by chapter/phase to verify story flow and delivery
+/// Comprehensive Story Progression & Normal-Play State Debugger.
+/// Solves the missing-flag, expired-flag, unconsumed-dialogue, and cascading-cutscene issues
+/// when jumping to mid/late-game story checkpoints.
 /// Access via Tools -> Trenggalek Game -> Story Progression Debugger
 /// </summary>
 public class StoryProgressionDebugger : EditorWindow
@@ -18,592 +20,753 @@ public class StoryProgressionDebugger : EditorWindow
     {
         var window = EditorWindow.GetWindow<StoryProgressionDebugger>();
         window.titleContent = new GUIContent("Story Progression Debugger");
-        window.minSize = new Vector2(600, 400);
+        window.minSize = new Vector2(780, 560);
     }
 
-    private Vector2 scrollPosition;
-    private string selectedPhase = "All Phases";
-    private Dictionary<string, bool> flagStates = new Dictionary<string, bool>();
-    private StoryFlagManager.StoryFlagDefinition[] allFlags;
+    private enum DebuggerTab
+    {
+        NormalPlayCheckpoints = 0,
+        DialogueReadinessInspector = 1,
+        AllDiscoveredFlagsAndCutscenes = 2
+    }
+
+    private DebuggerTab currentTab = DebuggerTab.NormalPlayCheckpoints;
+    private Vector2 checkpointScroll;
+    private Vector2 diagnosticScroll;
+    private Vector2 flagsScroll;
+
+    // Tab 1: Checkpoints state
+    private string selectedChapterFilter = "All Chapters";
+    private string[] chapterNames = new[] { "All Chapters" };
+    private bool teleportOnJump = true;
+    private Dictionary<string, bool> expandedCheckpoints = new Dictionary<string, bool>();
+
+    // Tab 2: Dialogue Readiness Diagnostic state
+    private DialogueData[] allStoryDialogues = Array.Empty<DialogueData>();
+    private string[] dialogueDisplayNames = Array.Empty<string>();
+    private int selectedDialogueIndex = 0;
+
+    // Tab 3: All discovered flags & cutscenes state
+    private string flagSearchText = "";
+    private bool showOnlyActiveFlags = false;
+    private string newCustomFlag = "";
+    private List<string> allDiscoveredFlags = new List<string>();
+    private CutsceneData[] allCutscenes = Array.Empty<CutsceneData>();
+
+    // Runtime references
     private NPCInteractionSystem interactionSystem;
     private QuestManager questManager;
-    
-    // Phase organization
-    private Dictionary<string, List<StoryFlagManager.StoryFlagDefinition>> flagsByPhase;
-    private string[] phaseNames;
-    
-    // Search and filter
-    private string searchText = "";
-    private bool showOnlyActiveFlags = false;
-    private bool showQuestStatus = true;
-    
+    private CutsceneController cutsceneController;
+    private DayNightCycle dayNightCycle;
+
+    private double lastRepaintTime;
+
     private void OnEnable()
     {
-        LoadStoryFlags();
         RefreshSystemReferences();
+        LoadStoryAssetsAndFlags();
+        EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
+    }
+
+    private void OnDisable()
+    {
+        EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
+    }
+
+    private void OnPlayModeStateChanged(PlayModeStateChange state)
+    {
+        if (state == PlayModeStateChange.EnteredPlayMode || state == PlayModeStateChange.EnteredEditMode)
+        {
+            RefreshSystemReferences();
+            Repaint();
+        }
+    }
+
+    private void OnInspectorUpdate()
+    {
+        if (Application.isPlaying && EditorApplication.timeSinceStartup - lastRepaintTime > 0.5)
+        {
+            lastRepaintTime = EditorApplication.timeSinceStartup;
+            RefreshSystemReferences();
+            Repaint();
+        }
     }
 
     private void OnGUI()
     {
-        titleContent = new GUIContent("Story Progression Debugger");
-        EditorGUILayout.Space(5);
-        
-        DrawHeader();
-        EditorGUILayout.Space(10);
-        
-        DrawControls();
-        EditorGUILayout.Space(10);
-        
-        DrawQuickActions();
-        EditorGUILayout.Space(10);
-        
-        if (showQuestStatus)
+        DrawToolbar();
+        EditorGUILayout.Space(4);
+
+        DrawLiveStateSummaryBar();
+        EditorGUILayout.Space(6);
+
+        // Tabs
+        string[] tabLabels = new[]
         {
-            DrawQuestStatus();
-            EditorGUILayout.Space(10);
+            $"1. Normal-Play Checkpoints ({StoryProgressionService.GetCheckpoints().Count} Stages)",
+            "2. NPC Dialogue Readiness Inspector",
+            "3. Live Flags & Cutscene Control"
+        };
+        currentTab = (DebuggerTab)GUILayout.Toolbar((int)currentTab, tabLabels, GUILayout.Height(26));
+        EditorGUILayout.Space(6);
+
+        switch (currentTab)
+        {
+            case DebuggerTab.NormalPlayCheckpoints:
+                DrawCheckpointsTab();
+                break;
+            case DebuggerTab.DialogueReadinessInspector:
+                DrawDialogueDiagnosticTab();
+                break;
+            case DebuggerTab.AllDiscoveredFlagsAndCutscenes:
+                DrawFlagsAndCutscenesTab();
+                break;
         }
-        
-        DrawFlagsList();
     }
 
-    #region Header and Controls
-    
-    private void DrawHeader()
+    #region Top Toolbar & Live Status Bar
+
+    private void DrawToolbar()
     {
         GUILayout.BeginHorizontal(EditorStyles.toolbar);
-        GUILayout.Label("Story Progression Debugger", EditorStyles.boldLabel);
+        GUILayout.Label("Story Progression & Normal-Play State Debugger", EditorStyles.boldLabel);
         GUILayout.FlexibleSpace();
-        
-        if (GUILayout.Button("Refresh Systems", EditorStyles.toolbarButton))
+
+        if (cutsceneController != null)
         {
+            bool suppress = GUILayout.Toggle(
+                cutsceneController.SuppressAutoTrigger,
+                "Suppress Auto-Cutscenes",
+                EditorStyles.toolbarButton);
+            if (suppress != cutsceneController.SuppressAutoTrigger)
+            {
+                cutsceneController.SuppressAutoTrigger = suppress;
+            }
+        }
+
+        if (GUILayout.Button("Open Quest Debugger", EditorStyles.toolbarButton))
+        {
+            QuestDebugger.ShowWindow();
+        }
+
+        if (GUILayout.Button("Reload Assets", EditorStyles.toolbarButton))
+        {
+            LoadStoryAssetsAndFlags();
             RefreshSystemReferences();
         }
-        
-        if (GUILayout.Button("Reload Flags", EditorStyles.toolbarButton))
-        {
-            LoadStoryFlags();
-        }
+
         GUILayout.EndHorizontal();
-        
-        // System status
-        if (interactionSystem == null || questManager == null)
+
+        if (!Application.isPlaying)
         {
             EditorGUILayout.HelpBox(
-                $"Systems Status: NPCInteractionSystem={interactionSystem != null}, QuestManager={questManager != null}\n" +
-                "Please ensure you're in Play Mode or these systems exist in the scene for full functionality.",
-                MessageType.Warning
-            );
+                "Enter Play Mode to jump to Story Checkpoints, inspect live NPC dialogue readiness, or modify runtime flags.",
+                MessageType.Info);
         }
     }
-    
-    private void DrawControls()
+
+    private void DrawLiveStateSummaryBar()
     {
+        if (!Application.isPlaying || interactionSystem == null)
+            return;
+
+        GUILayout.BeginVertical(EditorStyles.helpBox);
         GUILayout.BeginHorizontal();
-        
-        // Phase selection
-        GUILayout.Label("Phase Filter:", GUILayout.Width(80));
-        int selectedIndex = System.Array.IndexOf(phaseNames, selectedPhase);
-        if (selectedIndex == -1) selectedIndex = 0;
-        
-        selectedIndex = EditorGUILayout.Popup(selectedIndex, phaseNames, GUILayout.Width(200));
-        selectedPhase = phaseNames[selectedIndex];
-        
-        GUILayout.Space(20);
-        
-        // Search
-        GUILayout.Label("Search:", GUILayout.Width(50));
-        searchText = EditorGUILayout.TextField(searchText, GUILayout.Width(150));
-        
+
+        var activeFlags = interactionSystem.GetGameFlags();
+        string activeQuestText = questManager != null && questManager.ActiveQuests.Count > 0
+            ? string.Join(", ", questManager.ActiveQuests.Select(q => $"{q.questTitle} ({q.GetCompletedObjectiveCount()}/{q.GetTotalObjectiveCount()})"))
+            : "None";
+
+        string timeText = dayNightCycle != null
+            ? $"{Mathf.FloorToInt(dayNightCycle.CurrentTime):00}:{Mathf.FloorToInt((dayNightCycle.CurrentTime % 1f) * 60f):00} ({dayNightCycle.CurrentTimeOfDay})"
+            : "N/A";
+
+        GUILayout.Label($"Active Quest: {activeQuestText}", EditorStyles.boldLabel);
         GUILayout.FlexibleSpace();
-        GUILayout.EndHorizontal();
-        
-        GUILayout.BeginHorizontal();
-        showOnlyActiveFlags = EditorGUILayout.Toggle("Show Only Active Flags", showOnlyActiveFlags);
-        showQuestStatus = EditorGUILayout.Toggle("Show Quest Status", showQuestStatus);
-        GUILayout.EndHorizontal();
-    }
-    
-    #endregion
-    
-    #region Quick Actions
-    
-    private void DrawQuickActions()
-    {
-        EditorGUILayout.LabelField("Quick Phase Setups", EditorStyles.boldLabel);
-        
-        GUILayout.BeginHorizontal();
-        
-        if (GUILayout.Button("Reset All Flags"))
+        GUILayout.Label($"Flags: {activeFlags.Count}  |  Completed Quests: {(questManager != null ? questManager.CompletedQuests.Count : 0)}  |  Time: {timeText}", EditorStyles.miniLabel);
+
+        if (dayNightCycle != null)
         {
-            if (EditorUtility.DisplayDialog("Reset All Flags", 
-                "This will clear all story flags and reset quest progress. Continue?", 
-                "Yes", "Cancel"))
+            if (GUILayout.Button("Morning (08:00)", EditorStyles.miniButtonLeft, GUILayout.Width(95)))
+                dayNightCycle.SetTime(8f);
+            if (GUILayout.Button("Day (12:00)", EditorStyles.miniButtonMid, GUILayout.Width(75)))
+                dayNightCycle.SetTime(12f);
+            if (GUILayout.Button("Night (23:00)", EditorStyles.miniButtonRight, GUILayout.Width(85)))
+                dayNightCycle.SetTime(23f);
+        }
+
+        GUILayout.EndHorizontal();
+        GUILayout.EndVertical();
+    }
+
+    #endregion
+
+    #region Tab 1: Normal-Play Checkpoints
+
+    private void DrawCheckpointsTab()
+    {
+        var checkpoints = StoryProgressionService.GetCheckpoints();
+
+        // Filter & options bar
+        GUILayout.BeginHorizontal(EditorStyles.helpBox);
+        GUILayout.Label("Chapter:", GUILayout.Width(55));
+        int currentChapIdx = Mathf.Max(0, Array.IndexOf(chapterNames, selectedChapterFilter));
+        int newChapIdx = EditorGUILayout.Popup(currentChapIdx, chapterNames, GUILayout.Width(260));
+        selectedChapterFilter = chapterNames[newChapIdx];
+
+        GUILayout.Space(15);
+        teleportOnJump = EditorGUILayout.ToggleLeft("Teleport Player & Update Confiner on Jump", teleportOnJump, GUILayout.Width(270));
+
+        GUILayout.FlexibleSpace();
+
+        if (GUILayout.Button("Expand All", EditorStyles.miniButtonLeft, GUILayout.Width(80)))
+        {
+            foreach (var cp in checkpoints) expandedCheckpoints[cp.id] = true;
+        }
+        if (GUILayout.Button("Collapse All", EditorStyles.miniButtonRight, GUILayout.Width(80)))
+        {
+            foreach (var cp in checkpoints) expandedCheckpoints[cp.id] = false;
+        }
+        GUILayout.EndHorizontal();
+
+        EditorGUILayout.Space(4);
+
+        checkpointScroll = EditorGUILayout.BeginScrollView(checkpointScroll);
+
+        string lastChapterHeader = "";
+        foreach (var cp in checkpoints)
+        {
+            if (selectedChapterFilter != "All Chapters" && cp.chapter != selectedChapterFilter)
+                continue;
+
+            if (cp.chapter != lastChapterHeader)
             {
-                ResetAllFlags();
+                lastChapterHeader = cp.chapter;
+                EditorGUILayout.Space(6);
+                EditorGUILayout.LabelField(lastChapterHeader, EditorStyles.boldLabel);
             }
+
+            DrawCheckpointCard(cp);
         }
-        
-        if (GUILayout.Button("Set to Phase 1"))
-        {
-            SetToPhase("Phase 1: Discovery");
-        }
-        
-        if (GUILayout.Button("Set to Phase 2"))
-        {
-            SetToPhase("Phase 2");
-        }
-        
-        if (GUILayout.Button("Set to Phase 3"))
-        {
-            SetToPhase("Phase 3: Opposition");
-        }
-        
-        GUILayout.EndHorizontal();
-        
-        GUILayout.BeginHorizontal();
-        
-        if (GUILayout.Button("Set to Phase 4"))
-        {
-            SetToPhase("Phase 4: Quest");
-        }
-        
-        if (GUILayout.Button("Set to Phase 5"))
-        {
-            SetToPhase("Phase 5: Sacrifice");
-        }
-        
-        if (GUILayout.Button("Set to Phase 6"))
-        {
-            SetToPhase("Phase 6: Reckoning");
-        }
-        
-        if (GUILayout.Button("Set to Final Phase"))
-        {
-            SetToPhase("Phase 8: Legacy");
-        }
-        
-        GUILayout.EndHorizontal();
-    }
-    
-    #endregion
-    
-    #region Quest Status Display
-    
-    private void DrawQuestStatus()
-    {
-        EditorGUILayout.LabelField("Quest Status", EditorStyles.boldLabel);
-        
-        if (questManager == null)
-        {
-            EditorGUILayout.HelpBox("QuestManager not found. Enter Play Mode to see quest status.", MessageType.Info);
-            return;
-        }
-        
-        GUILayout.BeginHorizontal();
-        
-        // Active Quests
-        GUILayout.BeginVertical(EditorStyles.helpBox, GUILayout.Width(180));
-        EditorGUILayout.LabelField($"Active Quests ({questManager.ActiveQuestCount})", EditorStyles.boldLabel);
-        foreach (var quest in questManager.ActiveQuests)
-        {
-            EditorGUILayout.LabelField($"• {quest.questTitle}", EditorStyles.miniLabel);
-        }
-        GUILayout.EndVertical();
-        
-        // Completed Quests
-        GUILayout.BeginVertical(EditorStyles.helpBox, GUILayout.Width(180));
-        EditorGUILayout.LabelField($"Completed Quests ({questManager.CompletedQuests.Count})", EditorStyles.boldLabel);
-        foreach (var quest in questManager.CompletedQuests.Take(5))
-        {
-            EditorGUILayout.LabelField($"✓ {quest.questTitle}", EditorStyles.miniLabel);
-        }
-        if (questManager.CompletedQuests.Count > 5)
-        {
-            EditorGUILayout.LabelField($"... and {questManager.CompletedQuests.Count - 5} more", EditorStyles.miniLabel);
-        }
-        GUILayout.EndVertical();
-        
-        // Failed Quests
-        GUILayout.BeginVertical(EditorStyles.helpBox, GUILayout.Width(180));
-        EditorGUILayout.LabelField($"Failed Quests ({questManager.FailedQuests.Count})", EditorStyles.boldLabel);
-        foreach (var quest in questManager.FailedQuests)
-        {
-            EditorGUILayout.LabelField($"✗ {quest.questTitle}", EditorStyles.miniLabel);
-        }
-        GUILayout.EndVertical();
-        
-        GUILayout.EndHorizontal();
-    }
-    
-    #endregion
-    
-    #region Flags Display
-    
-    private void DrawFlagsList()
-    {
-        EditorGUILayout.LabelField("Story Flags", EditorStyles.boldLabel);
-        
-        if (allFlags == null || allFlags.Length == 0)
-        {
-            EditorGUILayout.HelpBox("No story flags loaded. Click 'Reload Flags' to load them.", MessageType.Info);
-            return;
-        }
-        
-        scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
-        
-        var flagsToShow = GetFilteredFlags();
-        
-        foreach (var phase in flagsByPhase.Keys)
-        {
-            if (selectedPhase != "All Phases" && selectedPhase != phase) continue;
-            
-            var phaseFlags = flagsByPhase[phase].Where(f => flagsToShow.Contains(f)).ToList();
-            if (phaseFlags.Count == 0) continue;
-            
-            // Phase header
-            EditorGUILayout.Space(5);
-            var headerStyle = new GUIStyle(EditorStyles.foldoutHeader);
-            headerStyle.fontStyle = FontStyle.Bold;
-            EditorGUILayout.LabelField(phase, headerStyle);
-            
-            EditorGUI.indentLevel++;
-            
-            foreach (var flag in phaseFlags)
-            {
-                DrawFlagControl(flag);
-            }
-            
-            EditorGUI.indentLevel--;
-        }
-        
+
         EditorGUILayout.EndScrollView();
     }
-    
-    private void DrawFlagControl(StoryFlagManager.StoryFlagDefinition flag)
+
+    private void DrawCheckpointCard(StoryProgressionService.StoryCheckpoint cp)
     {
-        bool currentState = GetFlagState(flag.flagName);
-        
+        bool isExpanded = expandedCheckpoints.TryGetValue(cp.id, out bool exp) && exp;
+
+        // Highlight if this checkpoint's activeQuestID matches the currently active quest
+        bool isCurrentQuest = Application.isPlaying &&
+                              questManager != null &&
+                              !string.IsNullOrEmpty(cp.activeQuestID) &&
+                              questManager.IsQuestActive(cp.activeQuestID);
+
+        Color origBg = GUI.backgroundColor;
+        if (isCurrentQuest)
+        {
+            GUI.backgroundColor = new Color(0.65f, 0.92f, 0.7f);
+        }
+
+        GUILayout.BeginVertical(EditorStyles.helpBox);
+        GUI.backgroundColor = origBg;
+
         GUILayout.BeginHorizontal();
-        
-        // Flag toggle
-        bool newState = EditorGUILayout.Toggle(currentState, GUILayout.Width(20));
-        if (newState != currentState)
+
+        // Foldout + Title
+        isExpanded = EditorGUILayout.Foldout(isExpanded, cp.title, true, EditorStyles.foldoutHeader);
+        expandedCheckpoints[cp.id] = isExpanded;
+
+        GUILayout.FlexibleSpace();
+
+        // Target Quest badge
+        if (!string.IsNullOrEmpty(cp.activeQuestID))
         {
-            SetFlagState(flag.flagName, newState);
+            GUILayout.Label($"Quest: {cp.activeQuestID}", EditorStyles.miniLabel, GUILayout.Width(175));
         }
-        
-        // Flag name and info
-        var labelStyle = currentState ? EditorStyles.boldLabel : EditorStyles.label;
-        var color = currentState ? Color.green : Color.gray;
-        
-        var originalColor = GUI.color;
-        GUI.color = color;
-        
-        GUILayout.BeginVertical();
-        EditorGUILayout.LabelField(flag.flagName, labelStyle);
-        EditorGUILayout.LabelField(flag.description, EditorStyles.miniLabel);
-        
-        // Dependencies info
-        if (flag.dependencies != null && flag.dependencies.Length > 0)
+
+        GUI.enabled = Application.isPlaying;
+
+        Color prevBtnBg = GUI.backgroundColor;
+        GUI.backgroundColor = new Color(0.35f, 0.85f, 0.45f);
+        if (GUILayout.Button("⚡ Jump Here (Full Setup)", GUILayout.Width(165), GUILayout.Height(24)))
         {
-            EditorGUILayout.LabelField($"Requires: {string.Join(", ", flag.dependencies)}", EditorStyles.miniLabel);
+            StoryProgressionService.ApplyCheckpoint(cp, teleportOnJump);
         }
-        
-        GUILayout.EndVertical();
-        
-        GUI.color = originalColor;
-        
-        // Category badge
-        var categoryColor = GetCategoryColor(flag.category);
-        var originalBgColor = GUI.backgroundColor;
-        GUI.backgroundColor = categoryColor;
-        GUILayout.Label(flag.category, EditorStyles.miniButton, GUILayout.Width(120));
-        GUI.backgroundColor = originalBgColor;
-        
+        GUI.backgroundColor = prevBtnBg;
+
+        if (GUILayout.Button("Flags & Quests Only", GUILayout.Width(125), GUILayout.Height(24)))
+        {
+            StoryProgressionService.ApplyCheckpoint(cp, teleportPlayer: false);
+        }
+
+        GUI.enabled = true;
         GUILayout.EndHorizontal();
-        EditorGUILayout.Space(2);
-    }
-    
-    #endregion
-    
-    #region Utility Methods
-    
-    private void LoadStoryFlags()
-    {
-        // Create temporary StoryFlagManager to get flag definitions
-        var tempManager = CreateInstance<StoryFlagManager>();
-        allFlags = tempManager.CreateAllStoryFlags();
-        DestroyImmediate(tempManager);
-        
-        // Organize flags by phase
-        flagsByPhase = new Dictionary<string, List<StoryFlagManager.StoryFlagDefinition>>();
-        foreach (var flag in allFlags)
+
+        // Summary description & next step hint
+        EditorGUILayout.LabelField(cp.description, EditorStyles.wordWrappedMiniLabel);
+
+        Color prevColor = GUI.color;
+        GUI.color = new Color(0.4f, 0.85f, 1f);
+        EditorGUILayout.LabelField($"▶ What to test next: {cp.nextActionHint}", EditorStyles.wordWrappedMiniLabel);
+        GUI.color = prevColor;
+
+        if (isExpanded)
         {
-            if (!flagsByPhase.ContainsKey(flag.phase))
+            EditorGUILayout.Space(4);
+            EditorGUI.indentLevel++;
+
+            EditorGUILayout.LabelField($"Teleport Target: {cp.playerTeleportTarget}   |   Confiner: {cp.cameraConfiner}   |   Time: {cp.timeOfDayHour:00.0}:00", EditorStyles.miniLabel);
+
+            if (cp.completedQuestIDs != null && cp.completedQuestIDs.Length > 0)
             {
-                flagsByPhase[flag.phase] = new List<StoryFlagManager.StoryFlagDefinition>();
+                EditorGUILayout.LabelField($"Completed Quests ({cp.completedQuestIDs.Length}): {string.Join(", ", cp.completedQuestIDs)}", EditorStyles.wordWrappedMiniLabel);
             }
-            flagsByPhase[flag.phase].Add(flag);
+
+            if (cp.completedObjectivesInActiveQuest != null && cp.completedObjectivesInActiveQuest.Length > 0)
+            {
+                EditorGUILayout.LabelField($"Pre-Completed Objectives in '{cp.activeQuestID}': {string.Join(", ", cp.completedObjectivesInActiveQuest)}", EditorStyles.wordWrappedMiniLabel);
+            }
+
+            if (cp.activeFlags != null && cp.activeFlags.Length > 0)
+            {
+                EditorGUILayout.LabelField($"Active Flags ({cp.activeFlags.Length}): {string.Join(", ", cp.activeFlags)}", EditorStyles.wordWrappedMiniLabel);
+            }
+
+            if (cp.expiredFlags != null && cp.expiredFlags.Length > 0)
+            {
+                GUI.color = new Color(1f, 0.65f, 0.4f);
+                EditorGUILayout.LabelField($"Removed Transient Flags ({cp.expiredFlags.Length}): {string.Join(", ", cp.expiredFlags)}", EditorStyles.wordWrappedMiniLabel);
+                GUI.color = prevColor;
+            }
+
+            if (cp.usedDialogueIndices != null && cp.usedDialogueIndices.Count > 0)
+            {
+                string usedSummary = string.Join(" | ", cp.usedDialogueIndices.Select(kvp => $"{kvp.Key}: [{string.Join(",", kvp.Value)}]"));
+                EditorGUILayout.LabelField($"Consumed Non-Repeatable Dialogues: {usedSummary}", EditorStyles.wordWrappedMiniLabel);
+            }
+
+            if ((cp.objectsToEnable != null && cp.objectsToEnable.Length > 0) ||
+                (cp.npcsToSpawn != null && cp.npcsToSpawn.Length > 0))
+            {
+                string props = cp.objectsToEnable != null && cp.objectsToEnable.Length > 0
+                    ? $"Enable Objects: [{string.Join(", ", cp.objectsToEnable)}]  "
+                    : "";
+                string npcs = cp.npcsToSpawn != null && cp.npcsToSpawn.Length > 0
+                    ? $"Spawn NPCs: [{string.Join(", ", cp.npcsToSpawn)}]"
+                    : "";
+                EditorGUILayout.LabelField($"{props}{npcs}", EditorStyles.wordWrappedMiniLabel);
+            }
+
+            EditorGUI.indentLevel--;
         }
-        
-        // Create phase names array for dropdown
-        var phases = new List<string> { "All Phases" };
-        phases.AddRange(flagsByPhase.Keys.OrderBy(p => p));
-        phaseNames = phases.ToArray();
-        
-        Debug.Log($"Loaded {allFlags.Length} story flags across {flagsByPhase.Keys.Count} phases");
+
+        GUILayout.EndVertical();
     }
-    
+
+    #endregion
+
+    #region Tab 2: NPC Dialogue Readiness Inspector
+
+    private void DrawDialogueDiagnosticTab()
+    {
+        if (allStoryDialogues == null || allStoryDialogues.Length == 0)
+        {
+            EditorGUILayout.HelpBox("No DialogueData assets found in Resources/Dialogues/Story.", MessageType.Warning);
+            return;
+        }
+
+        GUILayout.BeginHorizontal(EditorStyles.helpBox);
+        GUILayout.Label("Select NPC Dialogue Asset:", EditorStyles.boldLabel, GUILayout.Width(175));
+        selectedDialogueIndex = Mathf.Clamp(selectedDialogueIndex, 0, dialogueDisplayNames.Length - 1);
+        selectedDialogueIndex = EditorGUILayout.Popup(selectedDialogueIndex, dialogueDisplayNames, GUILayout.Width(280));
+
+        DialogueData selectedDialogue = allStoryDialogues[selectedDialogueIndex];
+
+        if (GUILayout.Button("Ping Asset", GUILayout.Width(85)))
+        {
+            EditorGUIUtility.PingObject(selectedDialogue);
+            Selection.activeObject = selectedDialogue;
+        }
+
+        if (Application.isPlaying && interactionSystem != null)
+        {
+            if (GUILayout.Button("Reset Used Entries for This NPC", GUILayout.Width(200)))
+            {
+                interactionSystem.ResetUsedDialogueEntries(selectedDialogue.npcName);
+            }
+        }
+
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+
+        EditorGUILayout.HelpBox(
+            "NPCInteractionSystem evaluates dialogueEntries from #0 downwards and picks the FIRST entry whose requiredFlags & TimeOfDay match and is not marked 'Used'.\n" +
+            "If an NPC plays the wrong line, click '⚡ Make This Play Next' on the desired entry below!",
+            MessageType.None);
+
+        diagnosticScroll = EditorGUILayout.BeginScrollView(diagnosticScroll);
+
+        var diagnostics = StoryProgressionService.DiagnoseNPCDialogue(selectedDialogue);
+
+        foreach (var diag in diagnostics)
+        {
+            DrawDialogueEntryDiagnosticCard(selectedDialogue, diag);
+        }
+
+        EditorGUILayout.EndScrollView();
+    }
+
+    private void DrawDialogueEntryDiagnosticCard(DialogueData dialogueData, StoryProgressionService.DialogueEntryDiagnostic diag)
+    {
+        Color origBg = GUI.backgroundColor;
+        string statusBadge;
+
+        switch (diag.readiness)
+        {
+            case StoryProgressionService.DialogueEntryReadiness.WillPlayNext:
+                GUI.backgroundColor = new Color(0.4f, 0.95f, 0.5f);
+                statusBadge = "★ WILL PLAY NEXT";
+                break;
+            case StoryProgressionService.DialogueEntryReadiness.AvailableLaterInQueue:
+                GUI.backgroundColor = new Color(0.75f, 0.9f, 1f);
+                statusBadge = "AVAILABLE (Blocked by earlier playable entry)";
+                break;
+            case StoryProgressionService.DialogueEntryReadiness.ConsumedNonRepeatable:
+                GUI.backgroundColor = new Color(0.65f, 0.65f, 0.65f);
+                statusBadge = "CONSUMED (Non-Repeatable Used)";
+                break;
+            case StoryProgressionService.DialogueEntryReadiness.LockedMissingFlags:
+                GUI.backgroundColor = new Color(1f, 0.6f, 0.6f);
+                statusBadge = $"LOCKED (Missing: {string.Join(", ", diag.missingFlags)})";
+                break;
+            case StoryProgressionService.DialogueEntryReadiness.LockedWrongTimeOfDay:
+                GUI.backgroundColor = new Color(1f, 0.8f, 0.4f);
+                statusBadge = "LOCKED (Wrong Time of Day)";
+                break;
+            default:
+                statusBadge = "UNKNOWN";
+                break;
+        }
+
+        GUILayout.BeginVertical(EditorStyles.helpBox);
+        GUI.backgroundColor = origBg;
+
+        GUILayout.BeginHorizontal();
+        EditorGUILayout.LabelField($"Entry #{diag.index}  —  {statusBadge}", EditorStyles.boldLabel);
+
+        GUILayout.FlexibleSpace();
+
+        EditorGUILayout.LabelField(diag.entry.isRepeatable ? "[Repeatable]" : "[One-Shot / Non-Repeatable]", EditorStyles.miniLabel, GUILayout.Width(155));
+
+        if (Application.isPlaying && interactionSystem != null)
+        {
+            if (!diag.entry.isRepeatable)
+            {
+                bool newUsed = GUILayout.Toggle(diag.isUsed, "Used", EditorStyles.miniButton, GUILayout.Width(55));
+                if (newUsed != diag.isUsed)
+                {
+                    interactionSystem.SetDialogueEntryUsed(dialogueData.npcName, diag.index, newUsed);
+                }
+            }
+
+            if (GUILayout.Button("⚡ Make This Play Next", EditorStyles.miniButton, GUILayout.Width(145)))
+            {
+                StoryProgressionService.MakeDialogueEntryPlayNext(dialogueData, diag.index);
+            }
+        }
+        GUILayout.EndHorizontal();
+
+        // Preview text
+        string preview = diag.entry.dialogueText ?? "";
+        if (preview.Length > 140) preview = preview.Substring(0, 140) + "...";
+        EditorGUILayout.LabelField($"\"{preview}\"", EditorStyles.wordWrappedLabel);
+
+        // Metadata line
+        List<string> metaParts = new List<string>();
+        if (diag.entry.requiredFlags != null && diag.entry.requiredFlags.Length > 0)
+            metaParts.Add($"Requires: [{string.Join(", ", diag.entry.requiredFlags)}]");
+        else
+            metaParts.Add("Requires: [None / Always Matches!]");
+
+        if (diag.entry.flagsToAdd != null && diag.entry.flagsToAdd.Length > 0)
+            metaParts.Add($"Adds: [{string.Join(", ", diag.entry.flagsToAdd)}]");
+
+        if (diag.entry.flagsToRemove != null && diag.entry.flagsToRemove.Length > 0)
+            metaParts.Add($"Removes: [{string.Join(", ", diag.entry.flagsToRemove)}]");
+
+        if (diag.entry.hasChoices && diag.entry.choices != null && diag.entry.choices.Length > 0)
+        {
+            var choiceAdds = diag.entry.choices
+                .Where(c => c.flagsToAdd != null && c.flagsToAdd.Length > 0)
+                .SelectMany(c => c.flagsToAdd)
+                .Distinct()
+                .ToArray();
+            if (choiceAdds.Length > 0)
+                metaParts.Add($"Choice Adds: [{string.Join(", ", choiceAdds)}]");
+
+            var choiceQuests = diag.entry.choices
+                .Where(c => !string.IsNullOrEmpty(c.questToStart))
+                .Select(c => c.questToStart)
+                .Distinct()
+                .ToArray();
+            if (choiceQuests.Length > 0)
+                metaParts.Add($"Choice Starts Quest: [{string.Join(", ", choiceQuests)}]");
+        }
+
+        EditorGUILayout.LabelField(string.Join("   |   ", metaParts), EditorStyles.wordWrappedMiniLabel);
+
+        GUILayout.EndVertical();
+    }
+
+    #endregion
+
+    #region Tab 3: All Discovered Flags & Cutscenes
+
+    private void DrawFlagsAndCutscenesTab()
+    {
+        // Cutscene Quick-Play Bar
+        if (allCutscenes != null && allCutscenes.Length > 0)
+        {
+            GUILayout.BeginVertical(EditorStyles.helpBox);
+            EditorGUILayout.LabelField($"Cutscenes in Resources/Cutscenes ({allCutscenes.Length})", EditorStyles.boldLabel);
+
+            int perRow = 4;
+            for (int i = 0; i < allCutscenes.Length; i += perRow)
+            {
+                GUILayout.BeginHorizontal();
+                for (int j = i; j < Mathf.Min(i + perRow, allCutscenes.Length); j++)
+                {
+                    var cs = allCutscenes[j];
+                    GUI.enabled = Application.isPlaying && cutsceneController != null;
+                    if (GUILayout.Button($"▶ {cs.cutsceneID}", EditorStyles.miniButton))
+                    {
+                        cutsceneController.PlayCutscene(cs);
+                    }
+                    GUI.enabled = true;
+                }
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.EndVertical();
+        }
+
+        EditorGUILayout.Space(4);
+
+        // Filter & Custom Flag Adder
+        GUILayout.BeginHorizontal(EditorStyles.helpBox);
+        GUILayout.Label("Search Flag:", GUILayout.Width(75));
+        flagSearchText = EditorGUILayout.TextField(flagSearchText, GUILayout.Width(180));
+        showOnlyActiveFlags = EditorGUILayout.ToggleLeft("Active Only", showOnlyActiveFlags, GUILayout.Width(90));
+
+        GUILayout.Space(15);
+        GUILayout.Label("Add Custom Flag:", GUILayout.Width(105));
+        newCustomFlag = EditorGUILayout.TextField(newCustomFlag, GUILayout.Width(150));
+
+        GUI.enabled = Application.isPlaying && interactionSystem != null && !string.IsNullOrWhiteSpace(newCustomFlag);
+        if (GUILayout.Button("Add (Fire Events)", EditorStyles.miniButtonLeft, GUILayout.Width(110)))
+        {
+            interactionSystem.AddGameFlag(newCustomFlag.Trim());
+            if (!allDiscoveredFlags.Contains(newCustomFlag.Trim()))
+                allDiscoveredFlags.Add(newCustomFlag.Trim());
+            newCustomFlag = "";
+        }
+        if (GUILayout.Button("Add Silently", EditorStyles.miniButtonRight, GUILayout.Width(85)))
+        {
+            var flags = interactionSystem.GetGameFlags();
+            if (!flags.Contains(newCustomFlag.Trim()))
+            {
+                flags.Add(newCustomFlag.Trim());
+                interactionSystem.SetGameFlagsSilently(flags);
+            }
+            if (!allDiscoveredFlags.Contains(newCustomFlag.Trim()))
+                allDiscoveredFlags.Add(newCustomFlag.Trim());
+            newCustomFlag = "";
+        }
+        GUI.enabled = true;
+
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+
+        flagsScroll = EditorGUILayout.BeginScrollView(flagsScroll);
+
+        List<string> currentFlags = Application.isPlaying && interactionSystem != null
+            ? interactionSystem.GetGameFlags()
+            : new List<string>();
+
+        var filteredFlags = allDiscoveredFlags.AsEnumerable();
+        if (!string.IsNullOrEmpty(flagSearchText))
+        {
+            filteredFlags = filteredFlags.Where(f => f.IndexOf(flagSearchText, StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+        if (showOnlyActiveFlags)
+        {
+            filteredFlags = filteredFlags.Where(f => currentFlags.Contains(f));
+        }
+
+        var flagList = filteredFlags.ToList();
+        int columns = 2;
+        for (int i = 0; i < flagList.Count; i += columns)
+        {
+            GUILayout.BeginHorizontal();
+            for (int c = 0; c < columns && (i + c) < flagList.Count; c++)
+            {
+                string flag = flagList[i + c];
+                bool isActive = currentFlags.Contains(flag);
+
+                GUILayout.BeginHorizontal(EditorStyles.helpBox, GUILayout.Width(position.width * 0.47f));
+
+                GUI.enabled = Application.isPlaying && interactionSystem != null;
+                bool newState = EditorGUILayout.Toggle(isActive, GUILayout.Width(18));
+                if (newState != isActive && interactionSystem != null)
+                {
+                    // Silent toggle by default when suppress is on, otherwise normal
+                    if (cutsceneController != null && cutsceneController.SuppressAutoTrigger)
+                    {
+                        var updated = interactionSystem.GetGameFlags();
+                        if (newState) updated.Add(flag);
+                        else updated.Remove(flag);
+                        interactionSystem.SetGameFlagsSilently(updated);
+                    }
+                    else
+                    {
+                        if (newState) interactionSystem.AddGameFlag(flag);
+                        else interactionSystem.RemoveGameFlag(flag);
+                    }
+                }
+                GUI.enabled = true;
+
+                Color orig = GUI.color;
+                GUI.color = isActive ? Color.green : Color.white;
+                EditorGUILayout.LabelField(flag, isActive ? EditorStyles.boldLabel : EditorStyles.label);
+                GUI.color = orig;
+
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.EndHorizontal();
+        }
+
+        EditorGUILayout.EndScrollView();
+    }
+
+    #endregion
+
+    #region Asset Discovery & Reference Refresh
+
     private void RefreshSystemReferences()
     {
         if (Application.isPlaying)
         {
-            interactionSystem = FindObjectOfType<NPCInteractionSystem>();
-            questManager = QuestManager.Instance;
+            interactionSystem = NPCInteractionSystem.Instance != null
+                ? NPCInteractionSystem.Instance
+                : FindFirstObjectByType<NPCInteractionSystem>();
+            questManager = QuestManager.Instance != null
+                ? QuestManager.Instance
+                : FindFirstObjectByType<QuestManager>();
+            cutsceneController = CutsceneController.Instance != null
+                ? CutsceneController.Instance
+                : FindFirstObjectByType<CutsceneController>();
+            dayNightCycle = DayNightCycle.Instance != null
+                ? DayNightCycle.Instance
+                : FindFirstObjectByType<DayNightCycle>();
         }
         else
         {
             interactionSystem = null;
             questManager = null;
+            cutsceneController = null;
+            dayNightCycle = null;
         }
     }
-    
-    private List<StoryFlagManager.StoryFlagDefinition> GetFilteredFlags()
-    {
-        var filtered = allFlags.AsEnumerable();
-        
-        // Apply search filter
-        if (!string.IsNullOrEmpty(searchText))
-        {
-            filtered = filtered.Where(f => 
-                f.flagName.ToLower().Contains(searchText.ToLower()) ||
-                f.description.ToLower().Contains(searchText.ToLower()) ||
-                f.category.ToLower().Contains(searchText.ToLower())
-            );
-        }
-        
-        // Apply active flags filter
-        if (showOnlyActiveFlags)
-        {
-            filtered = filtered.Where(f => GetFlagState(f.flagName));
-        }
-        
-        return filtered.ToList();
-    }
-    
-    private bool GetFlagState(string flagName)
-    {
-        if (interactionSystem != null)
-        {
-            return interactionSystem.GetGameFlags().Contains(flagName);
-        }
-        
-        // Fallback to local cache if system not available
-        return flagStates.ContainsKey(flagName) && flagStates[flagName];
-    }
-    
-    private void SetFlagState(string flagName, bool state)
-    {
-        if (interactionSystem != null)
-        {
-            if (state)
-            {
-                interactionSystem.AddGameFlag(flagName);
-            }
-            else
-            {
-                interactionSystem.RemoveGameFlag(flagName);
-            }
-        }
-        else
-        {
-            // Update local cache if system not available
-            flagStates[flagName] = state;
-        }
-        
-        Debug.Log($"Flag '{flagName}' set to: {state}");
-    }
-    
-    private void ResetAllFlags()
-    {
-        if (interactionSystem != null)
-        {
-            // Clear all flags by getting current flags and removing them one by one
-            var currentFlags = new List<string>(interactionSystem.GetGameFlags());
-            foreach (var flag in currentFlags)
-            {
-                interactionSystem.RemoveGameFlag(flag);
-            }
-        }
-        
-        if (questManager != null)
-        {
-            questManager.ResetAllQuests();
-        }
-        
-        flagStates.Clear();
-        
-        Debug.Log("All flags and quests have been reset");
-    }
-    
-    private void SetToPhase(string targetPhase)
-    {
-        ResetAllFlags();
-        
-        if (allFlags == null) return;
-        
-        // Find all flags that should be active at this phase
-        var flagsToSet = new List<string>();
-        
-        foreach (var flag in allFlags)
-        {
-            // Set flags from current phase and all previous phases
-            if (ShouldFlagBeActiveAtPhase(flag, targetPhase))
-            {
-                flagsToSet.Add(flag.flagName);
-            }
-        }
-        
-        // Apply flags in dependency order
-        var sortedFlags = SortFlagsByDependencies(flagsToSet);
-        
-        foreach (var flagName in sortedFlags)
-        {
-            SetFlagState(flagName, true);
-        }
-        
-        Debug.Log($"Set story progression to {targetPhase}. Activated {flagsToSet.Count} flags.");
-    }
-    
-    private bool ShouldFlagBeActiveAtPhase(StoryFlagManager.StoryFlagDefinition flag, string targetPhase)
-    {
-        // Always include committed_to_help for Phase 1 and later
-        if (flag.flagName == "committed_to_help")
-        {
-            var phaseOrder = new Dictionary<string, int>
-            {
-                { "Phase 1: Discovery", 1 },
-                { "Phase 2: Planning", 2 },
-                { "Phase 2: Construction", 2 },
-                { "Phase 2", 2 },
-                { "Phase 3: Opposition", 3 },
-                { "Phase 4: Quest", 4 },
-                { "Phase 5: Sacrifice", 5 },
-                { "Phase 6: Reckoning", 6 },
-                { "Phase 7: Truth", 7 },
-                { "Phase 7: Resolution", 7 },
-                { "Phase 8: Legacy", 8 }
-            };
 
-            int targetPhaseLevell = phaseOrder.ContainsKey(targetPhase) ? phaseOrder[targetPhase] : 0;
-            return targetPhaseLevell >= 1;
+    private void LoadStoryAssetsAndFlags()
+    {
+        // 1. Chapters from StoryProgressionService
+        var checkpoints = StoryProgressionService.GetCheckpoints();
+        var chapters = new List<string> { "All Chapters" };
+        chapters.AddRange(checkpoints.Select(c => c.chapter).Distinct());
+        chapterNames = chapters.ToArray();
+
+        // 2. Load all Story DialogueData assets (prefer _ID assets first)
+        var loadedDialogues = Resources.LoadAll<DialogueData>("Dialogues/Story");
+        if (loadedDialogues == null || loadedDialogues.Length == 0)
+            loadedDialogues = Resources.LoadAll<DialogueData>("Dialogues");
+
+        allStoryDialogues = (loadedDialogues ?? Array.Empty<DialogueData>())
+            .OrderBy(d => d.name.EndsWith("_EN") ? 1 : 0)
+            .ThenBy(d => d.npcName)
+            .ToArray();
+
+        dialogueDisplayNames = allStoryDialogues
+            .Select(d => $"{d.npcName} ({d.name})")
+            .ToArray();
+
+        // 3. Load all Cutscenes
+        allCutscenes = (Resources.LoadAll<CutsceneData>("Cutscenes") ?? Array.Empty<CutsceneData>())
+            .OrderBy(c => c.cutsceneID)
+            .ToArray();
+
+        // 4. Discover all flags from Checkpoints, Quests, Dialogues, and Cutscenes
+        HashSet<string> discovered = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var cp in checkpoints)
+        {
+            if (cp.activeFlags != null)
+                foreach (var f in cp.activeFlags) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
+            if (cp.expiredFlags != null)
+                foreach (var f in cp.expiredFlags) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
         }
 
-        // Define phase progression order
-        var phaseOrderDict = new Dictionary<string, int>
+        var allQuests = Resources.LoadAll<QuestData>("Quests");
+        if (allQuests != null)
         {
-            { "Phase 1: Discovery", 1 },
-            { "Phase 2: Planning", 2 },
-            { "Phase 2: Construction", 2 },
-            { "Phase 2", 2 },
-            { "Phase 3: Opposition", 3 },
-            { "Phase 4: Quest", 4 },
-            { "Phase 5: Sacrifice", 5 },
-            { "Phase 6: Reckoning", 6 },
-            { "Phase 7: Truth", 7 },
-            { "Phase 7: Resolution", 7 },
-            { "Phase 8: Legacy", 8 }
-        };
-
-        int targetPhaseLevel = phaseOrderDict.ContainsKey(targetPhase) ? phaseOrderDict[targetPhase] : 0;
-        int flagPhaseLevel = phaseOrderDict.ContainsKey(flag.phase) ? phaseOrderDict[flag.phase] : 0;
-
-        // Include core progression flags and story milestones from current and previous phases
-        if (flagPhaseLevel <= targetPhaseLevel)
-        {
-            return flag.category.Contains("Core Progression") ||
-                   flag.category.Contains("Story Milestone") ||
-                   flag.category.Contains("Story Revelation");
-        }
-
-        return false;
-    }
-    
-    private List<string> SortFlagsByDependencies(List<string> flagNames)
-    {
-        var result = new List<string>();
-        var remaining = new HashSet<string>(flagNames);
-        var flagsDict = allFlags.ToDictionary(f => f.flagName, f => f);
-        
-        while (remaining.Count > 0)
-        {
-            var added = false;
-            var toRemove = new List<string>();
-            
-            foreach (var flagName in remaining)
+            foreach (var q in allQuests)
             {
-                if (flagsDict.ContainsKey(flagName))
+                if (q.requiredFlags != null) foreach (var f in q.requiredFlags) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
+                if (q.flagsOnStart != null) foreach (var f in q.flagsOnStart) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
+                if (q.flagsOnComplete != null) foreach (var f in q.flagsOnComplete) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
+                if (q.objectives != null)
                 {
-                    var flag = flagsDict[flagName];
-                    bool canAdd = true;
-                    
-                    if (flag.dependencies != null)
+                    foreach (var o in q.objectives)
                     {
-                        foreach (var dependency in flag.dependencies)
-                        {
-                            if (flagNames.Contains(dependency) && !result.Contains(dependency))
-                            {
-                                canAdd = false;
-                                break;
-                            }
-                        }
-                    }
-                    
-                    if (canAdd)
-                    {
-                        result.Add(flagName);
-                        toRemove.Add(flagName);
-                        added = true;
+                        if (!string.IsNullOrEmpty(o.flagToSetOnComplete)) discovered.Add(o.flagToSetOnComplete);
+                        if (o.requiredFlags != null) foreach (var f in o.requiredFlags) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
                     }
                 }
-                else
+            }
+        }
+
+        foreach (var d in allStoryDialogues)
+        {
+            if (d.dialogueEntries == null) continue;
+            foreach (var e in d.dialogueEntries)
+            {
+                if (e.requiredFlags != null) foreach (var f in e.requiredFlags) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
+                if (e.flagsToAdd != null) foreach (var f in e.flagsToAdd) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
+                if (e.flagsToRemove != null) foreach (var f in e.flagsToRemove) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
+                if (e.choices != null)
                 {
-                    result.Add(flagName);
-                    toRemove.Add(flagName);
-                    added = true;
+                    foreach (var ch in e.choices)
+                    {
+                        if (ch.requiredFlags != null) foreach (var f in ch.requiredFlags) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
+                        if (ch.flagsToAdd != null) foreach (var f in ch.flagsToAdd) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
+                        if (ch.flagsToRemove != null) foreach (var f in ch.flagsToRemove) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
+                    }
                 }
             }
-            
-            foreach (var flagName in toRemove)
-            {
-                remaining.Remove(flagName);
-            }
-            
-            if (!added && remaining.Count > 0)
-            {
-                // Add remaining flags to avoid infinite loop
-                result.AddRange(remaining);
-                break;
-            }
         }
-        
-        return result;
-    }
-    
-    private Color GetCategoryColor(string category)
-    {
-        switch (category)
+
+        foreach (var cs in allCutscenes)
         {
-            case "Core Progression": return new Color(0.2f, 0.8f, 0.2f, 0.3f);
-            case "Player Choice": return new Color(0.2f, 0.5f, 0.8f, 0.3f);
-            case "Story Milestone": return new Color(0.8f, 0.6f, 0.2f, 0.3f);
-            case "Story Revelation": return new Color(0.8f, 0.2f, 0.8f, 0.3f);
-            case "Supernatural Agreement": return new Color(0.5f, 0.2f, 0.8f, 0.3f);
-            case "Cultural Legacy": return new Color(0.8f, 0.8f, 0.2f, 0.3f);
-            default: return new Color(0.7f, 0.7f, 0.7f, 0.3f);
+            if (!string.IsNullOrEmpty(cs.triggerFlag)) discovered.Add(cs.triggerFlag);
+            if (cs.requiredFlags != null) foreach (var f in cs.requiredFlags) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
+            if (cs.flagsOnStart != null) foreach (var f in cs.flagsOnStart) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
+            if (cs.flagsOnComplete != null) foreach (var f in cs.flagsOnComplete) if (!string.IsNullOrEmpty(f)) discovered.Add(f);
         }
+
+        allDiscoveredFlags = discovered.OrderBy(f => f).ToList();
     }
-    
+
     #endregion
 }
 

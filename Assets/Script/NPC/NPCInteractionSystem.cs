@@ -1517,7 +1517,34 @@ public class NPCInteractionSystem : MonoBehaviour
     /// <summary>
     /// Get the set of used dialogue entry indices for a specific NPC
     /// </summary>
-    private HashSet<int> GetUsedDialogueEntries(string npcName)
+    public void SetDialogueEntryUsed(string npcName, int entryIndex, bool isUsed)
+    {
+        if (string.IsNullOrEmpty(npcName) || entryIndex < 0) return;
+
+        HashSet<int> set = GetUsedDialogueEntries(npcName);
+        if (isUsed)
+            set.Add(entryIndex);
+        else
+            set.Remove(entryIndex);
+    }
+
+    public void SetUsedDialogueEntries(string npcName, IEnumerable<int> entryIndices)
+    {
+        if (string.IsNullOrEmpty(npcName)) return;
+
+        HashSet<int> set = GetUsedDialogueEntries(npcName);
+        set.Clear();
+        if (entryIndices != null)
+        {
+            foreach (int idx in entryIndices)
+            {
+                if (idx >= 0)
+                    set.Add(idx);
+            }
+        }
+    }
+
+    public HashSet<int> GetUsedDialogueEntries(string npcName)
     {
         if (string.IsNullOrEmpty(npcName)) return new HashSet<int>();
 
@@ -1694,6 +1721,32 @@ public class NPCInteractionSystem : MonoBehaviour
             return FlagManager.Instance.HasFlag(flag);
         }
         return gameFlags.Contains(flag);
+    }
+
+    public void SetGameFlagsSilently(IEnumerable<string> flags)
+    {
+        gameFlags.Clear();
+        if (flags != null)
+        {
+            HashSet<string> unique = new HashSet<string>();
+            foreach (string flag in flags)
+            {
+                if (!string.IsNullOrEmpty(flag) && unique.Add(flag))
+                {
+                    gameFlags.Add(flag);
+                }
+            }
+        }
+
+        if (FlagManager.Instance != null)
+        {
+            FlagManager.Instance.LoadSaveData(new FlagManager.FlagSaveData
+            {
+                flags = new List<string>(gameFlags)
+            });
+        }
+
+        FlagMonitorSystem.NotifyFlagsLoaded(gameFlags);
     }
 
     public void SetGameFlags(List<string> flags)
