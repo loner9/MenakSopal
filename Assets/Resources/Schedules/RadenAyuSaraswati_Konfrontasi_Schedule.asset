@@ -29,7 +29,7 @@ MonoBehaviour:
     customDialogue:
     - Sudah cukupkah kamu makan hari ini? Seorang ibu selalu khawatir anaknya tidak
       makan dengan baik.
-  moveAroundWhenIdle: 1
+  moveAroundWhenIdle: 0
   idleMovementRange: 1.5
   walkSpeed: 1.2
   pauseAtDestination: 2

@@ -14,8 +14,10 @@ namespace MenakSopal.ChaseMinigame
         [SerializeField] private ChaseLevelManager levelManager;
 
         [Header("Scene Transition Settings")]
-        [Tooltip("Scene to load when player completes level or exits after defeat")]
+        [Tooltip("Scene to load when player completes level")]
         [SerializeField] private string returnSceneName = "SceneAwal";
+        [Tooltip("Scene to load when player exits after defeat")]
+        [SerializeField] private string defeatExitSceneName = "MainMenu";
         [Tooltip("Story flag to set upon victory before returning to main scene (e.g. 'play_after_chase_cutscene')")]
         [SerializeField] private string victoryStoryFlag = "play_after_chase_cutscene";
 
@@ -176,9 +178,14 @@ namespace MenakSopal.ChaseMinigame
 
         private void OnClickVictoryContinue()
         {
+            var npcSystem = FindFirstObjectByType<NPCInteractionSystem>();
+            if (npcSystem != null && npcSystem.HasGameFlag("chase_sequence"))
+            {
+                npcSystem.RemoveGameFlag("chase_sequence");
+            }
+
             if (!string.IsNullOrEmpty(victoryStoryFlag))
             {
-                var npcSystem = FindFirstObjectByType<NPCInteractionSystem>();
                 if (npcSystem != null)
                 {
                     npcSystem.AddGameFlag(victoryStoryFlag);
@@ -206,7 +213,11 @@ namespace MenakSopal.ChaseMinigame
 
         private void OnClickExit()
         {
-            ReturnToMainScene();
+            if (!string.IsNullOrEmpty(defeatExitSceneName))
+            {
+                Time.timeScale = 1f;
+                UnityEngine.SceneManagement.SceneManager.LoadScene(defeatExitSceneName);
+            }
         }
 
         private void ReturnToMainScene()

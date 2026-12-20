@@ -22,6 +22,9 @@ namespace MenakSopal.Cutscenes
         [Tooltip("Delay in seconds before launching cutscene after scene load")]
         [SerializeField] private float startDelay = 0.5f;
 
+        private bool hasTriggered = false;
+        private bool isSubscribed = false;
+
         private void Start()
         {
             if (FlagMonitorSystem.HasFlag(triggerFlag))
@@ -30,24 +33,57 @@ namespace MenakSopal.Cutscenes
             }
         }
 
+        private void OnDestroy()
+        {
+            if (isSubscribed)
+            {
+                CutsceneEvents.OnCutsceneCompleted -= HandleCutsceneEnded;
+                CutsceneEvents.OnCutsceneSkipped -= HandleCutsceneEnded;
+                isSubscribed = false;
+            }
+        }
+
         private void PlayCutscene()
         {
+            if (hasTriggered) return;
+
             if (CutsceneController.Instance != null && cutsceneData != null)
             {
-                CutsceneController.Instance.PlayCutscene(cutsceneData);
+                hasTriggered = true;
 
-                if (consumeFlagOnPlay)
+                if (consumeFlagOnPlay && !isSubscribed)
                 {
-                    var npcSystem = FindFirstObjectByType<NPCInteractionSystem>();
-                    if (npcSystem != null)
-                    {
-                        npcSystem.RemoveGameFlag(triggerFlag);
-                    }
+                    CutsceneEvents.OnCutsceneCompleted += HandleCutsceneEnded;
+                    CutsceneEvents.OnCutsceneSkipped += HandleCutsceneEnded;
+                    isSubscribed = true;
                 }
+
+                CutsceneController.Instance.PlayCutscene(cutsceneData);
             }
             else
             {
                 Debug.LogWarning($"[PlayCutsceneOnFlag] CutsceneController or CutsceneData missing for flag: '{triggerFlag}'");
+            }
+        }
+
+        private void HandleCutsceneEnded(CutsceneData endedCutscene)
+        {
+            if (endedCutscene != cutsceneData) return;
+
+            if (isSubscribed)
+            {
+                CutsceneEvents.OnCutsceneCompleted -= HandleCutsceneEnded;
+                CutsceneEvents.OnCutsceneSkipped -= HandleCutsceneEnded;
+                isSubscribed = false;
+            }
+
+            if (consumeFlagOnPlay)
+            {
+                var npcSystem = FindFirstObjectByType<NPCInteractionSystem>();
+                if (npcSystem != null && npcSystem.HasGameFlag(triggerFlag))
+                {
+                    npcSystem.RemoveGameFlag(triggerFlag);
+                }
             }
         }
     }

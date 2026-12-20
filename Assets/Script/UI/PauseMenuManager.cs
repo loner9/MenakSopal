@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -30,7 +30,10 @@ namespace MenakSopal.UI
         public KeyCode pauseKey = KeyCode.Escape;
 
         [Tooltip("Should cursor be unlocked and made visible when paused?")]
-        public bool manageCursor = true;
+        public bool manageCursor = false;
+
+        [Tooltip("Should cursor be locked and hidden when resuming? Leave false for 2D/mouse-UI games.")]
+        public bool lockCursorOnResume = false;
 
         [Header("Scene Navigation")]
         public string mainMenuSceneName = "MainMenu";
@@ -117,8 +120,16 @@ namespace MenakSopal.UI
 
             if (manageCursor)
             {
-                Cursor.lockState = CursorLockMode.Locked;
-                Cursor.visible = false;
+                if (lockCursorOnResume)
+                {
+                    Cursor.lockState = CursorLockMode.Locked;
+                    Cursor.visible = false;
+                }
+                else
+                {
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                }
             }
 
             Debug.Log("[PauseMenuManager] Game Resumed");
@@ -153,6 +164,12 @@ namespace MenakSopal.UI
         {
             Time.timeScale = 1f;
 
+            if (manageCursor)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+
             if (LoadingManager.Instance != null)
             {
                 LoadingManager.Instance.LoadScene(mainMenuSceneName);
@@ -162,7 +179,7 @@ namespace MenakSopal.UI
                 SceneManager.LoadScene(mainMenuSceneName);
             }
 
-            FlagManager.Instance.RemoveFlag("in_game");
+            FlagManager.Instance?.RemoveFlag("in_game");
         }
 
         /// <summary>

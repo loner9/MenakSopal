@@ -120,6 +120,9 @@ public class NPCManager : MonoBehaviour
 
         if (LoadingManager.Instance != null) LoadingManager.Instance.RegisterSystemBusy("NPCs");
 
+        // Clear any stale tag cache from a previous scene before spawning
+        NPCScheduleData.ClearAllCaches();
+
         // Spawn initial NPCs
         SpawnInitialNPCs();
 
@@ -127,9 +130,6 @@ public class NPCManager : MonoBehaviour
 
         // Set up flag monitoring for schedule updates
         SetupFlagMonitoring();
-
-        // Initialize tag cache for better performance
-        NPCScheduleData.ClearAllCaches();
     }
 
     private void OnDestroy()
@@ -230,7 +230,22 @@ public class NPCManager : MonoBehaviour
 
                 if (shouldSpawn)
                 {
-                    NPC spawned = SpawnNPC(spawnData);
+                    NPC spawned = null;
+                    if (dayNightCycle != null)
+                    {
+                        NPCScheduleData applicableSchedule = GetApplicableSchedule(spawnData);
+                        int hour = Mathf.FloorToInt(dayNightCycle.CurrentTime);
+                        if (applicableSchedule != null && hour > applicableSchedule.spawnHour)
+                        {
+                            spawned = SpawnNPCAtCurrentScheduledLocation(spawnData.npcID);
+                        }
+                    }
+
+                    if (spawned == null)
+                    {
+                        spawned = SpawnNPC(spawnData);
+                    }
+
                     if (spawned != null)
                     {
                         successfulSpawns++;
@@ -277,11 +292,12 @@ public class NPCManager : MonoBehaviour
             return null;
         }
 
-        // Get spawn position from schedule data (home position)
+        // Get spawn position from applicable schedule data (home position)
         Vector2 spawnPos = Vector2.zero;
-        if (spawnData.scheduleData != null)
+        NPCScheduleData applicableSchedule = GetApplicableSchedule(spawnData) ?? spawnData.scheduleData;
+        if (applicableSchedule != null)
         {
-            spawnPos = spawnData.scheduleData.GetHomePosition();
+            spawnPos = applicableSchedule.GetHomePosition();
         }
         else
         {
@@ -605,6 +621,11 @@ public class NPCManager : MonoBehaviour
             }
         }
 
+        if (mostRecentEvent == null && scheduleData.scheduleEvents.Length == 1 && scheduleData.scheduleEvents[0] != null)
+        {
+            mostRecentEvent = scheduleData.scheduleEvents[0];
+        }
+
         return mostRecentEvent;
     }
 
@@ -640,7 +661,7 @@ public class NPCManager : MonoBehaviour
 
     public NPC GetNPCByID(string npcID)
     {
-        return spawnedNPCs.FirstOrDefault(npc => npc.gameObject.name.Contains(npcID));
+        return spawnedNPCs.FirstOrDefault(npc => npc != null && npc.gameObject.name.Contains(npcID));
     }
 
     public NPC GetNPCByName(string npcName)
@@ -729,8 +750,16 @@ public class NPCManager : MonoBehaviour
             // Check spawn conditions before spawning during runtime
             if (ShouldSpawnNPC(spawnData))
             {
-                Debug.Log($"[NPC MANAGER DEBUG] Spawning {spawnData.npcID} for hour {hour}");
-                SpawnNPC(spawnData);
+                if (hour > currentSchedule.spawnHour)
+                {
+                    Debug.Log($"[NPC MANAGER DEBUG] Spawning {spawnData.npcID} at current scheduled location for hour {hour}");
+                    SpawnNPCAtCurrentScheduledLocation(spawnData.npcID);
+                }
+                else
+                {
+                    Debug.Log($"[NPC MANAGER DEBUG] Spawning {spawnData.npcID} for hour {hour}");
+                    SpawnNPC(spawnData);
+                }
             }
             else
             {
@@ -927,6 +956,39 @@ public class NPCManager : MonoBehaviour
 
     #region Utility Methods
 
+
+    public void RespawnAllNPCsForCurrentState()
+    {
+        if (dayNightCycle == null)
+            dayNightCycle = FindObjectOfType<DayNightCycle>();
+        if (interactionSystem == null)
+            interactionSystem = FindObjectOfType<NPCInteractionSystem>();
+
+        foreach (NPC npc in spawnedNPCs.ToList())
+        {
+            if (npc != null)
+                DespawnNPC(npc);
+        }
+        spawnedNPCs.Clear();
+        pendingCommands.Clear();
+
+        if (dayNightCycle == null) return;
+
+        int hour = Mathf.FloorToInt(dayNightCycle.CurrentTime);
+        currentHour = hour;
+
+        foreach (var spawnData in npcSpawnList)
+        {
+            if (spawnData == null || !ShouldSpawnNPC(spawnData))
+                continue;
+
+            NPCScheduleData applicableSchedule = GetApplicableSchedule(spawnData);
+            if (applicableSchedule != null && ShouldNPCBeActiveAtHour(applicableSchedule, hour))
+            {
+                SpawnNPCAtCurrentScheduledLocation(spawnData.npcID);
+            }
+        }
+    }
 
     public void ForceUpdateAllNPCs()
     {

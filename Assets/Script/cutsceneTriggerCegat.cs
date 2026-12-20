@@ -26,9 +26,33 @@ public class cutsceneTriggerCegat : MonoBehaviour
                 return;
             }
         
+            EnsureAmbushNPCsPositioned();
             CutsceneController.Instance.PlayCutscene("cegatMC");
             Destroy(this);
             
+        }
+    }
+
+    private void EnsureAmbushNPCsPositioned()
+    {
+        if (NPCManager.Instance == null) return;
+
+        GameObject mrCegatTarget = NPCScheduleData.FindObjectByTagAndName("NPCTarget", "mr_cegat");
+        NPC mbokRanda = NPCManager.Instance.GetNPCByID("mbok_randa");
+
+        if (mbokRanda == null || (mrCegatTarget != null && Vector2.Distance(mbokRanda.transform.position, mrCegatTarget.transform.position) > 5f))
+        {
+            NPCManager.Instance.DespawnNPC("mbok_randa");
+            NPCManager.Instance.SpawnNPCAtCurrentScheduledLocation("mbok_randa");
+        }
+
+        string[] guardIDs = new[] { "pengawal1", "pengawal2" };
+        foreach (string guardID in guardIDs)
+        {
+            if (NPCManager.Instance.GetNPCByID(guardID) == null)
+            {
+                NPCManager.Instance.SpawnNPCAtCurrentScheduledLocation(guardID);
+            }
         }
     }
 }

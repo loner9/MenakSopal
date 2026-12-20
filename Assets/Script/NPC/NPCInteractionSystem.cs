@@ -110,6 +110,8 @@ public class NPCInteractionSystem : MonoBehaviour
     {
         return isInDialogue;
     }
+    public bool IsBookAnimating => bookAnimationCoroutine != null;
+    public bool IsDialogueOpenOrAnimating => isInDialogue || bookAnimationCoroutine != null;
     public NPC CurrentDialogueNPC => currentNPC;
 
     public System.Action<NPC> OnDialogueStart;
@@ -172,6 +174,11 @@ public class NPCInteractionSystem : MonoBehaviour
     private void OnSceneChanged(Scene arg0, LoadSceneMode arg1)
     {
         // Find required components
+        if (arg0.name == "RunScene" || arg0.name == "MainMenu" || arg0.name == "CreditScene")
+        {
+            ForceCloseDialogueImmediate();
+        }
+
         playerGO = GameObject.FindGameObjectWithTag("Player");
         if (playerGO != null)
             player = playerGO.transform;
@@ -769,6 +776,44 @@ public class NPCInteractionSystem : MonoBehaviour
             EndDialogue();
             Debug.Log("[NPCInteraction] End button: Ending dialogue");
         }
+    }
+
+    public void ForceCloseDialogueImmediate()
+    {
+        if (typingCoroutine != null)
+        {
+            StopCoroutine(typingCoroutine);
+            typingCoroutine = null;
+        }
+
+        if (bookAnimationCoroutine != null)
+        {
+            StopCoroutine(bookAnimationCoroutine);
+            bookAnimationCoroutine = null;
+        }
+
+        isInDialogue = false;
+        isTyping = false;
+        isShowingChoices = false;
+        waitingForChoiceResponse = false;
+        currentDialogueEntry = null;
+        currentDialogueIndex = 0;
+        hasPendingNavigation = false;
+        pendingNavigationIndex = -1;
+        shouldEndAfterResponse = false;
+
+        ClearChoiceButtons();
+        ClearDialogueUI();
+
+        if (dialoguePanel != null)
+            dialoguePanel.SetActive(false);
+        if (dialogueCanvas != null)
+            dialogueCanvas.SetActive(false);
+
+        queuedFlagsToAdd.Clear();
+        queuedUsedDialogueEntries.Clear();
+        currentNPC = null;
+        currentDialogue = null;
     }
 
     public void EndDialogue()

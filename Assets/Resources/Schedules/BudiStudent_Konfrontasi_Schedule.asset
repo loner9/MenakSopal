@@ -24,10 +24,10 @@ MonoBehaviour:
     targetObjectName: budiStand
     targetPosition: {x: 0, y: 0}
     behavior: 0
-    shouldIdleWhenReached: 0
+    shouldIdleWhenReached: 1
     shouldDespawn: 0
     customDialogue: []
-  moveAroundWhenIdle: 1
+  moveAroundWhenIdle: 0
   idleMovementRange: 2
   walkSpeed: 1.8
   pauseAtDestination: 1.5

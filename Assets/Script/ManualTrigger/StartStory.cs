@@ -19,20 +19,12 @@ public class StartStory : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        // if (NPCInteractionSystem.Instance.HasGameFlag("story_started"))
-        // {
-        //     Debug.Log("Story already started. Disabling parent object.");
-        //     if (parentGameObject != null)
-        //     {
-        //         parentGameObject.SetActive(false);
-        //     }
-        // }
-        // else
-        // {
-        //     Debug.Log("Starting story...");
-        //     StartCoroutine(InitializeStory());
-        // }
-        if (NPCInteractionSystem.Instance.HasGameFlag("game_started"))
+        if (NPCInteractionSystem.Instance == null || CutsceneController.Instance == null)
+            return;
+
+        if (NPCInteractionSystem.Instance.HasGameFlag("game_started") &&
+            !NPCInteractionSystem.Instance.HasGameFlag("story_started") &&
+            !NPCInteractionSystem.Instance.HasGameFlag("after_chase"))
         {
             CutsceneController.Instance.PlayCutscene("startCutscene");
         }

@@ -51,6 +51,7 @@ public class GameSystemsManager : MonoBehaviour
     [SerializeField] GameObject ttsCanvas;
     [SerializeField] Button ttsButton;
     InvisibleObjectHolder invisibleObjectHolder;
+    private bool isPendingRunSceneTransition = false;
 
     public static GameSystemsManager Instance { get; private set; }
 
@@ -77,6 +78,11 @@ public class GameSystemsManager : MonoBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         // When in Main Menu
+        if (scene.name == "RunScene" || scene.name == "MainMenu" || scene.name == "CreditScene")
+        {
+            isPendingRunSceneTransition = false;
+        }
+
         if (scene.name == "MainMenu")
         {
             Debug.Log("[GameSystems] MainMenu loaded - Playing lobby music");
@@ -398,14 +404,14 @@ public class GameSystemsManager : MonoBehaviour
         FlagMonitorSystem.WatchFlagAdded("materials_collected", () =>
         {
             NPCInteractionSystem.Instance.AddGameFlag("materials_collected_del");
-        });
+        }, triggerIfExists: false);
 
         FlagMonitorSystem.WatchFlagAdded("materials_collected_del", () =>
         {
             //hapus flag npc_to_river
             NPCInteractionSystem.Instance.RemoveGameFlag("npc_to_river");
             NPCManager.Instance.UpdateNPCSchedules();
-        });
+        }, triggerIfExists: false);
 
         FlagMonitorSystem.WatchFlagRemoved("materials_collected_del", () =>
         {
@@ -563,12 +569,16 @@ public class GameSystemsManager : MonoBehaviour
                 Debug.Log("flag added elephant_sacrifice_complete");
                 questManager.StartQuest("witness_dam_success");
             }
-        });
+            RepositionRiverHelperNPCs();
+        }, triggerIfExists: false);
 
         FlagMonitorSystem.WatchFlagAdded("chase_sequence", () =>
         {
-            SceneTransitionWithSave.Instance.LoadScene("RunScene");
-        });
+            if (!isPendingRunSceneTransition)
+            {
+                StartCoroutine(WaitForCutsceneAndDialogueThenLoadRunScene());
+            }
+        }, triggerIfExists: false);
 
         // Chapter 5: Conflict and Resolution
         // FlagMonitorSystem.WatchFlagAdded("mbok_randa_angry", () =>
@@ -641,6 +651,16 @@ public class GameSystemsManager : MonoBehaviour
             questManager.StartQuest("face_mbok_randa_anger");
         });
 
+        FlagMonitorSystem.WatchFlagAdded("facing_mbok_randa_active", () =>
+        {
+            StartCoroutine(RepositionAmbushNPCsNextFrame());
+        }, triggerIfExists: false);
+
+        FlagMonitorSystem.WatchFlagAdded("after_chase_complete", () =>
+        {
+            HandleAfterChaseEnding();
+        }, triggerIfExists: false);
+
         // Character interactions
         FlagMonitorSystem.WatchFlagAdded("guru_guidance_received", () =>
         {
@@ -679,6 +699,140 @@ public class GameSystemsManager : MonoBehaviour
             LogReaction("Player exited Krandon area");
             UpdateCameraBound(setCameraConfiner("WorldConfiner"));
         });
+
+        FlagMonitorSystem.WatchFlagAdded("back_to_padepokan", () =>
+        {
+            RepositionPadepokanConfrontationNPCs();
+        }, triggerIfExists: false);
+    }
+
+    private IEnumerator WaitForCutsceneAndDialogueThenLoadRunScene()
+    {
+        isPendingRunSceneTransition = true;
+
+        // Wait until the current cutscene (e.g. cegatMC) and all dialogue/monologue UI have completely finished
+        while ((CutsceneController.Instance != null && CutsceneController.Instance.IsPlaying) ||
+               (NPCInteractionSystem.Instance != null && NPCInteractionSystem.Instance.IsDialogueOpenOrAnimating) ||
+               (MonologueSystem.Instance != null && MonologueSystem.Instance.IsInMonologue))
+        {
+            yield return null;
+        }
+
+        if (NPCInteractionSystem.Instance != null)
+        {
+            NPCInteractionSystem.Instance.ForceCloseDialogueImmediate();
+        }
+
+        if (SceneTransitionWithSave.Instance != null)
+        {
+            SceneTransitionWithSave.Instance.LoadScene("RunScene");
+        }
+        else
+        {
+            SceneManager.LoadScene("RunScene");
+        }
+    }
+
+    private void RepositionPadepokanConfrontationNPCs()
+    {
+        if (NPCManager.Instance == null) return;
+
+        string[] confrontationNPCs = new[]
+        {
+            "mbok_randa",
+            "pengawal1",
+            "pengawal2",
+            "ki_ageng_sinawang",
+            "raden_ayu_saraswati",
+            "murid_padepokan_1",
+            "murid_padepokan_2",
+            "murid_padepokan_3"
+        };
+
+        foreach (string npcID in confrontationNPCs)
+        {
+            NPCManager.Instance.DespawnNPC(npcID);
+            NPCManager.Instance.SpawnNPCAtCurrentScheduledLocation(npcID);
+        }
+    }
+
+    private void RepositionRiverHelperNPCs()
+    {
+        if (NPCManager.Instance == null) return;
+
+        string[] riverHelpers = new[]
+        {
+            "pemandu_jalan",
+            "warga_haus_3",
+            "young_farmer",
+            "murid_padepokan_1",
+            "murid_padepokan_2",
+            "murid_padepokan_3"
+        };
+
+        foreach (string npcID in riverHelpers)
+        {
+            NPCManager.Instance.DespawnNPC(npcID);
+            NPCManager.Instance.SpawnNPCAtCurrentScheduledLocation(npcID);
+        }
+    }
+
+    private IEnumerator RepositionAmbushNPCsNextFrame()
+    {
+        yield return null;
+
+        RepositionRiverHelperNPCs();
+
+        if (NPCInteractionSystem.Instance != null &&
+            (NPCInteractionSystem.Instance.HasGameFlag("after_chase") ||
+             NPCInteractionSystem.Instance.HasGameFlag("back_to_padepokan")))
+        {
+            yield break;
+        }
+
+        if (NPCManager.Instance != null)
+        {
+            string[] ambushNPCs = new[] { "mbok_randa", "pengawal1", "pengawal2" };
+            foreach (string npcID in ambushNPCs)
+            {
+                NPCManager.Instance.DespawnNPC(npcID);
+                NPCManager.Instance.SpawnNPCAtCurrentScheduledLocation(npcID);
+            }
+        }
+    }
+
+    private void HandleAfterChaseEnding()
+    {
+        LogReaction("afterChase completed - clearing save data and loading CreditScene");
+
+        if (GameSaveManager.Instance != null)
+        {
+            GameSaveManager.Instance.DeleteAllSaves();
+        }
+
+        if (QuestManager.Instance != null)
+        {
+            QuestManager.Instance.ResetAllQuests();
+        }
+
+        if (NPCInteractionSystem.Instance != null)
+        {
+            NPCInteractionSystem.Instance.SetGameFlagsSilently(new List<string>());
+            NPCInteractionSystem.Instance.ResetAllUsedDialogueEntries();
+        }
+
+        if (FlagManager.Instance != null)
+        {
+            FlagManager.Instance.ClearAllFlags();
+        }
+
+        if (DayNightCycle.Instance != null)
+        {
+            DayNightCycle.Instance.ResetToDay();
+        }
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("CreditScene");
     }
 
     #region Death and Respawn System

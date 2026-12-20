@@ -40,7 +40,7 @@ MonoBehaviour:
         responseText: Benar sekali kak Andi, bantuanmu akan sangat membantu ku!
         conversationBubbleSprite: {fileID: 0}
         pauseAfterResponse: 0
-        continueToNext: 1
+        continueToNext: 0
         nextDialogueIndex: -1
       questToStart: 
       questToComplete: 

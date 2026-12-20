@@ -121,6 +121,7 @@ public static class StoryProgressionService
             case "spiritual_vision_encounter":
                 return GetCheckpointByIndex(8);
             case "seek_white_elephant":
+            case "find_white_elephant":
                 return GetCheckpointByIndex(9);
             case "journey_to_krandon":
                 return GetCheckpointByIndex(10);
@@ -294,8 +295,7 @@ public static class StoryProgressionService
             // 9. Sync NPC Schedules & Explicit Spawns/Despawns
             if (npcManager != null)
             {
-                npcManager.UpdateNPCSchedules();
-                npcManager.SyncNPCsToCurrentTime();
+                npcManager.RespawnAllNPCsForCurrentState();
 
                 if (checkpoint.npcsToDespawn != null)
                 {
@@ -829,7 +829,7 @@ public static class StoryProgressionService
                 nextActionHint = "Pick up 5 dam materials (`MaterialsDam`) around the river, or jump to Checkpoint 06 to skip collection.",
                 completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance" },
                 activeQuestID = "gather_construction_helpers",
-                completedObjectivesInActiveQuest = new[] { "gather_students", "recruit_villagers" },
+                completedObjectivesInActiveQuest = new[] { "recruit_andi", "recruit_budi", "recruit_candra", "recruit_yf", "recruit_joko", "recruit_wh" },
                 activeFlags = new[]
                 {
                     "game_started",
@@ -874,11 +874,11 @@ public static class StoryProgressionService
                 id = "cp06_materials_collected_talk_budi",
                 title = "06. Materials Collected — Talk to Budi to Build First Dam",
                 chapter = "Chapter 3: First Dam & Failure",
-                description = "All 5 materials collected (`materials_collected` set, `dam_construction_1` active). NPCs are at the river waiting.",
+                description = "All 5 materials collected (`materials_collected` set, `dam_construction_project` active). NPCs are at the river waiting.",
                 nextActionHint = "Talk to Budi at the river to add 'dam_dialog_built' and trigger the 'afterDamBuilt' cutscene!",
                 completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers" },
-                activeQuestID = "dam_construction_1",
-                completedObjectivesInActiveQuest = Array.Empty<string>(),
+                activeQuestID = "dam_construction_project",
+                completedObjectivesInActiveQuest = new[] { "collect_materials" },
                 activeFlags = new[]
                 {
                     "game_started",
@@ -927,8 +927,8 @@ public static class StoryProgressionService
                 description = "`afterDamBuilt` cutscene finished: dam was built and destroyed overnight (`dam_broken`, `BrokenDam` active).",
                 nextActionHint = "Go to the river / BrokenDam to complete 'witness_failure', then talk to Budi at the river.",
                 completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers" },
-                activeQuestID = "dam_construction_1",
-                completedObjectivesInActiveQuest = new[] { "build_dam" },
+                activeQuestID = "dam_construction_project",
+                completedObjectivesInActiveQuest = new[] { "collect_materials", "build_dam_structure" },
                 activeFlags = new[]
                 {
                     "game_started",
@@ -979,9 +979,9 @@ public static class StoryProgressionService
                 chapter = "Chapter 4: White Crocodile & Spiritual Pact",
                 description = "Spiritual plane combat completed (`kemunculanBuaya` finished). Player is at `BantaranKali` at night facing `buaya_putih`.",
                 nextActionHint = "Talk to Buaya Putih (choose 'Menak Sopal' then 'Menerima') to accept the white elephant demand and trigger 'prepKrandon'.",
-                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_1" },
-                activeQuestID = "spiritual_investigation",
-                completedObjectivesInActiveQuest = new[] { "examine_destruction", "talk_witnesses", "night_vigil" },
+                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_project" },
+                activeQuestID = "spiritual_vision_encounter",
+                completedObjectivesInActiveQuest = new[] { "perform_ritual", "defeat_monster" },
                 activeFlags = new[]
                 {
                     "game_started",
@@ -1038,9 +1038,9 @@ public static class StoryProgressionService
                 chapter = "Chapter 4: White Crocodile & Spiritual Pact",
                 description = "`prepKrandon` cutscene finished (`tribute_demand_received`, `spiritual_interference_confirmed`). Player is at Padepokan near Joko.",
                 nextActionHint = "Talk to Joko (`pemandu_jalan`) to learn about Mbok Randa Krandon and start 'journey_to_krandon' (`ForestSequence`).",
-                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_1", "spiritual_investigation" },
-                activeQuestID = "seek_white_elephant",
-                completedObjectivesInActiveQuest = new[] { "consult_guru_elephant" },
+                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_project", "spiritual_vision_encounter" },
+                activeQuestID = "find_white_elephant",
+                completedObjectivesInActiveQuest = Array.Empty<string>(),
                 activeFlags = new[]
                 {
                     "game_started",
@@ -1105,7 +1105,7 @@ public static class StoryProgressionService
                 chapter = "Chapter 5: Krandon & White Elephant",
                 description = "`ForestSequence` cutscene placed player in the forest (`mc_in_forest`, `HutanConfiner`, `can_attack` active).",
                 nextActionHint = "Navigate through the forest to Krandon entrance, or jump to Checkpoint 11 to arrive at Desa Krandon.",
-                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_1", "spiritual_investigation", "seek_white_elephant" },
+                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_project", "spiritual_vision_encounter", "find_white_elephant" },
                 activeQuestID = "journey_to_krandon",
                 completedObjectivesInActiveQuest = Array.Empty<string>(),
                 activeFlags = new[]
@@ -1172,7 +1172,7 @@ public static class StoryProgressionService
                 chapter = "Chapter 5: Krandon & White Elephant",
                 description = "Exited forest (`finish_forest`, `arrived_desa_krandon`, `KrandonConfiner`). White elephant (`Gajah`) is visible.",
                 nextActionHint = "Talk to Joko in Krandon (adds 'mbr_terrace' and triggers 'ArriveKrandon' cutscene to enter Mbok Randa's house).",
-                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_1", "spiritual_investigation", "seek_white_elephant", "journey_to_krandon" },
+                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_project", "spiritual_vision_encounter", "find_white_elephant", "journey_to_krandon" },
                 activeQuestID = "negotiate_elephant_loan",
                 completedObjectivesInActiveQuest = Array.Empty<string>(),
                 activeFlags = new[]
@@ -1240,7 +1240,7 @@ public static class StoryProgressionService
                 chapter = "Chapter 5: Krandon & White Elephant",
                 description = "`ArriveKrandon` cutscene placed player inside Mbok Randa's house (`mc_in_mbrhouse`, `joko_in_mbr`).",
                 nextActionHint = "Talk to Mbok Randa Krandon (choose 'Menjelaskan' -> 'Meminjam Gajah' -> 'Berbohong') to borrow the white elephant, set 'white_elephant_borrowed', and complete '06_NegotiateElephant'.",
-                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_1", "spiritual_investigation", "seek_white_elephant", "journey_to_krandon" },
+                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_project", "spiritual_vision_encounter", "find_white_elephant", "journey_to_krandon" },
                 activeQuestID = "negotiate_elephant_loan",
                 completedObjectivesInActiveQuest = Array.Empty<string>(),
                 activeFlags = new[]
@@ -1310,7 +1310,7 @@ public static class StoryProgressionService
                 chapter = "Chapter 5: Krandon & White Elephant",
                 description = "White elephant successfully borrowed ('white_elephant_borrowed' set). Player returns to the river with Joko and the elephant to fulfill the spirit's sacrifice pact.",
                 nextActionHint = "Talk to Joko ('pemandu_jalan') at the river and interact with GajahRiver to perform the sacrifice (triggers 'ActualSacrificeGajah' cutscene, sets 'spirit_pact_complete', and completes '07_CompleteSacrifice').",
-                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_1", "spiritual_investigation", "seek_white_elephant", "journey_to_krandon", "negotiate_elephant_loan" },
+                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_project", "spiritual_vision_encounter", "find_white_elephant", "journey_to_krandon", "negotiate_elephant_loan" },
                 activeQuestID = "complete_spirit_sacrifice",
                 completedObjectivesInActiveQuest = Array.Empty<string>(),
                 activeFlags = new[]
@@ -1386,7 +1386,7 @@ public static class StoryProgressionService
                 chapter = "Chapter 5: Krandon & White Elephant",
                 description = "Sacrifice performed ('elephant_sacrifice_complete', 'spirit_pact_complete', 'actual_sacrifice_cutscene_complete'). Dam is built and water flows freely into the fields ('BuiltDam' and 'GajahHead' enabled).",
                 nextActionHint = "Talk to Pak Tani ('pak_tani') to celebrate the water return, which sets 'dam_construction_complete', restores village water, and starts '08_FaceMbokRandaAnger'.",
-                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_1", "spiritual_investigation", "seek_white_elephant", "journey_to_krandon", "negotiate_elephant_loan", "complete_spirit_sacrifice" },
+                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_project", "spiritual_vision_encounter", "find_white_elephant", "journey_to_krandon", "negotiate_elephant_loan", "complete_spirit_sacrifice" },
                 activeQuestID = "witness_dam_success",
                 completedObjectivesInActiveQuest = Array.Empty<string>(),
                 activeFlags = new[]
@@ -1456,7 +1456,7 @@ public static class StoryProgressionService
                 timeOfDayHour = 9f,
                 objectsToEnable = new[] { "BuiltDam", "GajahHead" },
                 objectsToDisable = new[] { "BrokenDam", "Gajah", "MaterialsDam" },
-                npcsToSpawn = new[] { "pak_tani" }
+                npcsToSpawn = new[] { "pak_tani", "mbok_randa", "pengawal1", "pengawal2" }
             },
 
             // 15
@@ -1468,7 +1468,7 @@ public static class StoryProgressionService
                 chapter = "Chapter 6: Confrontation, Chase & Resolution",
                 description = "Dam construction complete and water restored ('dam_construction_complete', 'village_water_restored'). Mbok Randa and her guards intercept Menak Sopal at TempatMCFD ('facing_mbok_randa_active', 'mbok_randa_angry').",
                 nextActionHint = "Talk to Mbok Randa Krandon (or step into cutsceneTriggerCegat) to trigger 'cegatMC' cutscene, exposing the truth and initiating 'chase_sequence'.",
-                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_1", "spiritual_investigation", "seek_white_elephant", "journey_to_krandon", "negotiate_elephant_loan", "complete_spirit_sacrifice", "witness_dam_success" },
+                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_project", "spiritual_vision_encounter", "find_white_elephant", "journey_to_krandon", "negotiate_elephant_loan", "complete_spirit_sacrifice", "witness_dam_success" },
                 activeQuestID = "face_mbok_randa_anger",
                 completedObjectivesInActiveQuest = Array.Empty<string>(),
                 activeFlags = new[]
@@ -1558,7 +1558,7 @@ public static class StoryProgressionService
                 chapter = "Chapter 6: Confrontation, Chase & Resolution",
                 description = "Returned from `RunScene` (`after_chase`, `rescued_by_crocodile`). Ready for `afterChase` cutscene / returning to Padepokan.",
                 nextActionHint = "Play `afterChase` cutscene from CutsceneController or jump to Checkpoint 17 for the final truth & naming ceremony.",
-                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_1", "spiritual_investigation", "seek_white_elephant", "journey_to_krandon", "negotiate_elephant_loan", "complete_spirit_sacrifice", "witness_dam_success", "face_mbok_randa_anger", "river_spirit_rescue" },
+                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_project", "spiritual_vision_encounter", "find_white_elephant", "journey_to_krandon", "negotiate_elephant_loan", "complete_spirit_sacrifice", "witness_dam_success", "face_mbok_randa_anger", "river_spirit_rescue" },
                 activeQuestID = "return_to_padepokan",
                 completedObjectivesInActiveQuest = Array.Empty<string>(),
                 activeFlags = new[]
@@ -1620,7 +1620,8 @@ public static class StoryProgressionService
                     "spirit_protection_granted",
                     "returning_to_padepokan",
                     "after_chase",
-                    "pengawal_answer"
+                    "pengawal_answer",
+                    "penjaga_spawn"
                 },
                 expiredFlags = new[] { "water_crisis_discovery_active", "seek_guru_guidance_active", "perkenalan", "r_ayu_first", "r_ayu_dam", "npc_to_river", "materials_collected_del", "fog_active", "can_attack", "journeying_to_krandon", "keberadaan_gajah_putih", "joko_in_mbr", "chase_sequence" },
                 usedDialogueIndices = new Dictionary<string, int[]>
@@ -1653,7 +1654,7 @@ public static class StoryProgressionService
                 chapter = "Chapter 6: Confrontation, Chase & Resolution",
                 description = "Back at Padepokan (`back_to_padepokan`, `mbok_accept`, `reconciliation_complete`). Ki Ageng, Raden Ayu, and Mbok Randa are ready for the finale.",
                 nextActionHint = "Talk to Ki Ageng Sinawang or Mbok Randa Krandon to witness the final 'Teranging Galih' declaration.",
-                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_1", "spiritual_investigation", "seek_white_elephant", "journey_to_krandon", "negotiate_elephant_loan", "complete_spirit_sacrifice", "witness_dam_success", "face_mbok_randa_anger", "river_spirit_rescue", "return_to_padepokan", "complete_truth_telling" },
+                completedQuestIDs = new[] { "water_crisis_discovery", "seek_guru_guidance", "gather_construction_helpers", "dam_construction_project", "spiritual_vision_encounter", "find_white_elephant", "journey_to_krandon", "negotiate_elephant_loan", "complete_spirit_sacrifice", "witness_dam_success", "face_mbok_randa_anger", "river_spirit_rescue", "return_to_padepokan", "complete_truth_telling" },
                 activeQuestID = "land_naming_ceremony",
                 completedObjectivesInActiveQuest = new[] { "attend_ceremony" },
                 activeFlags = new[]
@@ -1725,7 +1726,8 @@ public static class StoryProgressionService
                     "remorse_expressed",
                     "mbok_accept",
                     "reconciliation_complete",
-                    "naming_land_active"
+                    "naming_land_active",
+                    "penjaga_spawn"
                 },
                 expiredFlags = new[] { "water_crisis_discovery_active", "seek_guru_guidance_active", "perkenalan", "r_ayu_first", "r_ayu_dam", "npc_to_river", "materials_collected_del", "fog_active", "can_attack", "journeying_to_krandon", "keberadaan_gajah_putih", "joko_in_mbr", "chase_sequence" },
                 usedDialogueIndices = new Dictionary<string, int[]>

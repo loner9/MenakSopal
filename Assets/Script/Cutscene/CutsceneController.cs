@@ -500,7 +500,7 @@ namespace MenakSopal.Cutscenes
         public bool IsDialogueActive()
         {
             // Check NPC Interaction System
-            if (interactionSystem != null && interactionSystem.IsInDialogue())
+            if (interactionSystem != null && interactionSystem.IsDialogueOpenOrAnimating)
                 return true;
 
             // Check Ink Story Manager
@@ -556,7 +556,11 @@ namespace MenakSopal.Cutscenes
                 // ===== NPC CONTROL =====
                 case CutsceneStep.StepType.SpawnNPC:
                     if (NPCManager.Instance != null)
+                    {
+                        if (NPCManager.Instance.GetNPCByID(step.targetID) != null)
+                            NPCManager.Instance.DespawnNPC(step.targetID);
                         NPCManager.Instance.SpawnNPCAtCurrentScheduledLocation(step.targetID);
+                    }
                     break;
 
                 case CutsceneStep.StepType.DespawnNPC:
@@ -746,7 +750,7 @@ namespace MenakSopal.Cutscenes
                 yield return new WaitForSeconds(0.1f);
 
                 while ((monologueSystem != null && monologueSystem.IsInMonologue) || 
-                       (interactionSystem != null && interactionSystem.IsInDialogue()))
+                       (interactionSystem != null && interactionSystem.IsDialogueOpenOrAnimating))
                 {
                     yield return null;
                 }
@@ -997,7 +1001,7 @@ namespace MenakSopal.Cutscenes
             yield return new WaitForSeconds(0.1f);
 
             // Wait for dialogue to end
-            while (interactionSystem != null && interactionSystem.IsInDialogue())
+            while (interactionSystem != null && interactionSystem.IsDialogueOpenOrAnimating)
             {
                 yield return null;
             }

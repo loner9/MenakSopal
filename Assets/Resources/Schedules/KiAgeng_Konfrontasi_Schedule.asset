@@ -27,14 +27,6 @@ MonoBehaviour:
     shouldIdleWhenReached: 1
     shouldDespawn: 0
     customDialogue: []
-  - hour: 22
-    targetObjectTag: House
-    targetObjectName: Entrance_kiAgeng
-    targetPosition: {x: 0, y: 0}
-    behavior: 0
-    shouldIdleWhenReached: 1
-    shouldDespawn: 1
-    customDialogue: []
   moveAroundWhenIdle: 0
   idleMovementRange: 2
   walkSpeed: 1.5

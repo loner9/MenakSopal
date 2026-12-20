@@ -14,20 +14,34 @@ public class EnemyAttackState : EnemyState
     private GameObject attackBox { get; set; }
     public EnemyAttackState(Enemy enemy, EnemyStateMachine enemyStateMachine) : base(enemy, enemyStateMachine)
     {
-        _playerTransform = GameObject.FindGameObjectWithTag("Player").transform;
+        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+        _playerTransform = playerObj != null ? playerObj.transform : null;
     }
 
     public override void EnterState()
     {
         base.EnterState();
 
-        attackBox = GameObject.Find("AttackBox");
+        if (_playerTransform == null)
+        {
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            _playerTransform = playerObj != null ? playerObj.transform : null;
+        }
+
+        Transform attackBoxTransform = enemy.transform.Find("AttackBox");
+        attackBox = attackBoxTransform != null ? attackBoxTransform.gameObject : null;
 
         Debug.Log("Attack");
 
-        enemy.rb.bodyType = RigidbodyType2D.Kinematic;
+        if (enemy.rb != null)
+        {
+            enemy.rb.bodyType = RigidbodyType2D.Kinematic;
+        }
 
-        enemy.animator.SetBool(IsMoving, false);
+        if (enemy.animator != null)
+        {
+            enemy.animator.SetBool(IsMoving, false);
+        }
 
         enemy.MoveEnemy(Vector2.zero);
 
@@ -36,14 +50,20 @@ public class EnemyAttackState : EnemyState
         _isAttacking = true;
 
         // Trigger attack animation
-        enemy.animator.SetTrigger(AttackHash);
+        if (enemy.animator != null)
+        {
+            enemy.animator.SetTrigger(AttackHash);
+        }
     }
 
     public override void ExitState()
     {
         base.ExitState();
 
-        enemy.rb.bodyType = RigidbodyType2D.Dynamic;
+        if (enemy.rb != null)
+        {
+            enemy.rb.bodyType = RigidbodyType2D.Dynamic;
+        }
         if (attackBox != null)
         {
             CapsuleCollider2D collider = attackBox.GetComponent<CapsuleCollider2D>();
@@ -57,10 +77,20 @@ public class EnemyAttackState : EnemyState
 
         _attackTimer += Time.deltaTime;
 
+        if (_playerTransform == null)
+        {
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            _playerTransform = playerObj != null ? playerObj.transform : null;
+            if (_playerTransform == null) return;
+        }
+
         Vector2 direction = (_playerTransform.position - enemy.transform.position).normalized;
 
-        enemy.animator.SetFloat(XValue, direction.x);
-        enemy.animator.SetFloat(YValue, direction.y);
+        if (enemy.animator != null)
+        {
+            enemy.animator.SetFloat(XValue, direction.x);
+            enemy.animator.SetFloat(YValue, direction.y);
+        }
 
         if (_isAttacking && _attackTimer >= _attackCooldown)
         {
@@ -76,7 +106,10 @@ public class EnemyAttackState : EnemyState
                 _attackTimer = 0;
                 _isAttacking = true;
                 // Trigger attack animation again
-                enemy.animator.SetTrigger(AttackHash);
+                if (enemy.animator != null)
+                {
+                    enemy.animator.SetTrigger(AttackHash);
+                }
             }
         }
 
@@ -90,7 +123,11 @@ public class EnemyAttackState : EnemyState
     public override void AnimationTriggerEvent(Enemy.AnimationTriggerType triggerType)
     {
         base.AnimationTriggerEvent(triggerType);
+        if (attackBox == null) return;
+
         CapsuleCollider2D collider = attackBox.GetComponent<CapsuleCollider2D>();
+        if (collider == null) return;
+
         if (triggerType.Equals(Enemy.AnimationTriggerType.AttackStart))
         {
             collider.enabled = true;

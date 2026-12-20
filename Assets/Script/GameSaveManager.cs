@@ -556,6 +556,34 @@ public class GameSaveManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Delete all save files (including backups) in the Saves directory.
+    /// </summary>
+    public int DeleteAllSaves()
+    {
+        int deletedCount = 0;
+        try
+        {
+            string saveDir = Path.Combine(Application.persistentDataPath, "Saves");
+            if (Directory.Exists(saveDir))
+            {
+                string[] files = Directory.GetFiles(saveDir, "*.json");
+                foreach (string file in files)
+                {
+                    File.Delete(file);
+                    deletedCount++;
+                }
+            }
+            currentSaveSlot = "AutoSave";
+            LogDebug($"Deleted all save files ({deletedCount} removed)");
+        }
+        catch (Exception e)
+        {
+            LogError($"Failed to delete all saves: {e.Message}");
+        }
+        return deletedCount;
+    }
+
 
     /// <summary>
     /// Create backup of existing save
