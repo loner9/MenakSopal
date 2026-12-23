@@ -1,3 +1,4 @@
+using MenakSopal.Audio;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -38,7 +39,14 @@ namespace MenakSopal.UI
         [Header("Scene Navigation")]
         public string mainMenuSceneName = "MainMenu";
 
+        [Header("Audio")]
+        [SerializeField] private string pauseSoundName = "ui_pause";
+        [SerializeField] private string resumeSoundName = "ui_resume";
+        [SerializeField] private string confirmSoundName = "confirm";
+        [SerializeField] private string cancelSoundName = "cancel";
+
         public bool IsPaused { get; private set; }
+        private bool isInitialized = false;
 
         private void Awake()
         {
@@ -54,6 +62,7 @@ namespace MenakSopal.UI
         {
             SetupButtons();
             ResumeGame(); // Ensure game starts unpaused
+            isInitialized = true;
         }
 
         private void Update()
@@ -104,6 +113,11 @@ namespace MenakSopal.UI
                 Cursor.visible = true;
             }
 
+            if (isInitialized && AudioSystem.Instance != null && !string.IsNullOrEmpty(pauseSoundName))
+            {
+                AudioSystem.Instance.PlaySFX(pauseSoundName);
+            }
+
             Debug.Log("[PauseMenuManager] Game Paused");
         }
 
@@ -132,6 +146,11 @@ namespace MenakSopal.UI
                 }
             }
 
+            if (isInitialized && AudioSystem.Instance != null && !string.IsNullOrEmpty(resumeSoundName))
+            {
+                AudioSystem.Instance.PlaySFX(resumeSoundName);
+            }
+
             Debug.Log("[PauseMenuManager] Game Resumed");
         }
 
@@ -140,6 +159,11 @@ namespace MenakSopal.UI
         /// </summary>
         public void OpenSettings()
         {
+            if (AudioSystem.Instance != null && !string.IsNullOrEmpty(confirmSoundName))
+            {
+                AudioSystem.Instance.PlaySFX(confirmSoundName);
+            }
+
             if (settingsPanel != null)
             {
                 settingsPanel.SetActive(true);
@@ -151,6 +175,11 @@ namespace MenakSopal.UI
         /// </summary>
         public void CloseSettings()
         {
+            if (AudioSystem.Instance != null && !string.IsNullOrEmpty(cancelSoundName))
+            {
+                AudioSystem.Instance.PlaySFX(cancelSoundName);
+            }
+
             if (settingsPanel != null)
             {
                 settingsPanel.SetActive(false);
@@ -162,6 +191,11 @@ namespace MenakSopal.UI
         /// </summary>
         public void GoToMainMenu()
         {
+            if (AudioSystem.Instance != null && !string.IsNullOrEmpty(confirmSoundName))
+            {
+                AudioSystem.Instance.PlaySFX(confirmSoundName);
+            }
+
             Time.timeScale = 1f;
 
             if (manageCursor)

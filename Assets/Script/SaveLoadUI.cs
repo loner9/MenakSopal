@@ -1,3 +1,4 @@
+using MenakSopal.Audio;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
@@ -28,6 +29,12 @@ public class SaveLoadUI : MonoBehaviour
     public Text sceneText;
     public Text playTimeText;
     public Text flagCountText;
+
+    [Header("Audio")]
+    [SerializeField] private string selectSlotSoundName = "click";
+    [SerializeField] private string openPanelSoundName = "confirm";
+    [SerializeField] private string closePanelSoundName = "cancel";
+    [SerializeField] private string deleteSaveSoundName = "save_delete";
     
     private List<SaveSlotUI> saveSlots = new List<SaveSlotUI>();
     private SaveFileInfo selectedSave;
@@ -115,6 +122,11 @@ public class SaveLoadUI : MonoBehaviour
         selectedSave = saveFile;
         UpdateSelectedSaveInfo();
         UpdateButtonStates();
+
+        if (AudioSystem.Instance != null && !string.IsNullOrEmpty(selectSlotSoundName))
+        {
+            AudioSystem.Instance.PlaySFX(selectSlotSoundName);
+        }
         
         // Update visual selection
         foreach (var slot in saveSlots)
@@ -176,6 +188,10 @@ public class SaveLoadUI : MonoBehaviour
     
     void OnBackButtonClicked()
     {
+        if (AudioSystem.Instance != null && !string.IsNullOrEmpty(closePanelSoundName))
+        {
+            AudioSystem.Instance.PlaySFX(closePanelSoundName);
+        }
         CloseSaveLoadPanel();
     }
     
@@ -238,6 +254,10 @@ public class SaveLoadUI : MonoBehaviour
     public void OpenSaveLoadPanel()
     {
         if (saveLoadPanel) saveLoadPanel.SetActive(true);
+        if (AudioSystem.Instance != null && !string.IsNullOrEmpty(openPanelSoundName))
+        {
+            AudioSystem.Instance.PlaySFX(openPanelSoundName);
+        }
         RefreshSaveList();
     }
     
@@ -285,6 +305,10 @@ public class SaveLoadUI : MonoBehaviour
         bool success = GameSaveManager.Instance.DeleteSave(slotName);
         if (success)
         {
+            if (AudioSystem.Instance != null && !string.IsNullOrEmpty(deleteSaveSoundName))
+            {
+                AudioSystem.Instance.PlaySFX(deleteSaveSoundName);
+            }
             RefreshSaveList();
             ShowNotification($"Deleted save: {slotName}");
         }

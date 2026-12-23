@@ -99,9 +99,24 @@ public class NPC : MonoBehaviour
     // Tracking for schedule logic
     [HideInInspector] public int currentScheduleEventHour = -1; // Tracking last processed schedule event hour
 
+    // Interaction facing override
+    private InteractionFacingMode interactionFacingMode = InteractionFacingMode.Player;
+    private Transform customInteractionLookTarget;
+    private Vector2 customInteractionDirection;
+    private bool hasExplicitOrientation = false;
+    public InteractionFacingMode CurrentInteractionFacingMode => interactionFacingMode;
+
     // Interaction system
     public System.Action<NPC> OnInteractionStart;
     public System.Action<NPC> OnInteractionEnd;
+
+    public enum InteractionFacingMode
+    {
+        Player,
+        Target,
+        Direction,
+        KeepCurrent
+    }
 
     public enum NPCType
     {
@@ -155,7 +170,10 @@ public class NPC : MonoBehaviour
         if (animator != null)
         {
             animator.SetFloat("speed", 0);
-            animator.SetInteger("orientation", 4); // Default facing down
+            if (!hasExplicitOrientation)
+            {
+                animator.SetInteger("orientation", 4); // Default facing down
+            }
         }
 
         // Find player
@@ -246,6 +264,9 @@ public class NPC : MonoBehaviour
     public void SetAnimationDirection(Vector2 direction)
     {
         if (animator == null) return;
+        if (direction.sqrMagnitude <= 0.0001f) return;
+
+        hasExplicitOrientation = true;
 
         // Choose direction based on which axis has larger absolute value
         if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))
@@ -264,6 +285,68 @@ public class NPC : MonoBehaviour
             else if (direction.y < -0.01f)
                 animator.SetInteger("orientation", 4); // Down
         }
+    }
+
+    public void ApplyInteractionFacing()
+    {
+        switch (interactionFacingMode)
+        {
+            case InteractionFacingMode.Player:
+                if (player != null)
+                {
+                    Vector2 directionToPlayer = ((Vector2)player.position - (Vector2)transform.position).normalized;
+                    SetAnimationDirection(directionToPlayer);
+                }
+                break;
+
+            case InteractionFacingMode.Target:
+                if (customInteractionLookTarget != null)
+                {
+                    Vector2 directionToTarget = ((Vector2)customInteractionLookTarget.position - (Vector2)transform.position).normalized;
+                    SetAnimationDirection(directionToTarget);
+                }
+                break;
+
+            case InteractionFacingMode.Direction:
+                if (customInteractionDirection.sqrMagnitude > 0.0001f)
+                {
+                    SetAnimationDirection(customInteractionDirection);
+                }
+                break;
+
+            case InteractionFacingMode.KeepCurrent:
+                break;
+        }
+    }
+
+    public void SetInteractionFacingTarget(Transform target)
+    {
+        interactionFacingMode = InteractionFacingMode.Target;
+        customInteractionLookTarget = target;
+        customInteractionDirection = Vector2.zero;
+        ApplyInteractionFacing();
+    }
+
+    public void SetInteractionFacingDirection(Vector2 direction)
+    {
+        interactionFacingMode = InteractionFacingMode.Direction;
+        customInteractionLookTarget = null;
+        customInteractionDirection = direction;
+        ApplyInteractionFacing();
+    }
+
+    public void SetInteractionKeepCurrentFacing()
+    {
+        interactionFacingMode = InteractionFacingMode.KeepCurrent;
+        customInteractionLookTarget = null;
+        customInteractionDirection = Vector2.zero;
+    }
+
+    public void ClearInteractionFacingOverride()
+    {
+        interactionFacingMode = InteractionFacingMode.Player;
+        customInteractionLookTarget = null;
+        customInteractionDirection = Vector2.zero;
     }
 
     private void LoadSpriteSheet()
@@ -648,6 +731,9 @@ public class NPC : MonoBehaviour
     #region Interaction System
     private void CheckPlayerProximity()
     {
+        if (isCutsceneControlled || (MenakSopal.Cutscenes.CutsceneController.Instance != null && MenakSopal.Cutscenes.CutsceneController.Instance.IsPlaying))
+            return;
+
         if (player == null) return;
 
         float distance = Vector2.Distance(transform.position, player.position);

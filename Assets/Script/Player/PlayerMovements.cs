@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using MenakSopal.Audio;
 
 public class PlayerMovements : MonoBehaviour, IKnockbackable
 {
@@ -29,6 +30,15 @@ public class PlayerMovements : MonoBehaviour, IKnockbackable
 
     [Header("Knockback Settings")]
     [SerializeField] private float knockbackResistance = 1f;
+
+    [Header("Audio Settings")]
+    [SerializeField] private string walkFootstepSFX = "footstep_walk";
+    [SerializeField] private string runFootstepSFX = "footstep_run";
+    [SerializeField] private string windedSFX = "stamina_winded";
+    [SerializeField] private float walkStepInterval = 0.42f;
+    [SerializeField] private float runStepInterval = 0.28f;
+
+    private float footstepTimer = 0f;
 
     PlayerAnimation playerAnimation;
     Player player;
@@ -94,6 +104,7 @@ public class PlayerMovements : MonoBehaviour, IKnockbackable
             (playerAttack != null && playerAttack.IsAttacking))
         {
             moveDirection = Vector2.zero;
+            footstepTimer = Mathf.Min(footstepTimer, 0.1f);
             playerAnimation.setMovingAnimation(false);
             return;
         }
@@ -138,6 +149,7 @@ public class PlayerMovements : MonoBehaviour, IKnockbackable
             {
                 isWinded = true;
                 windedTimer = 0f;
+                PlayMovementSFX(windedSFX);
             }
 
             currentRegenRate = 0f; // No regen while draining
@@ -217,6 +229,7 @@ public class PlayerMovements : MonoBehaviour, IKnockbackable
 
         if (moveDirection == Vector2.zero)
         {
+            footstepTimer = Mathf.Min(footstepTimer, 0.1f);
             playerAnimation.setMovingAnimation(false);
             return;
         }
@@ -224,6 +237,33 @@ public class PlayerMovements : MonoBehaviour, IKnockbackable
         playerAnimation.setMovingAnimation(true);
         playerAnimation.setMovingAnimation(moveDirection.x, moveDirection.y);
         playerAnimation.setRunningAnimation(isRunning);
+
+        UpdateFootstepAudio(isRunning);
+    }
+
+    private void UpdateFootstepAudio(bool isRunning)
+    {
+        if (Time.timeScale <= 0f || player == null || player.Stats == null || player.Stats.health <= 0f)
+        {
+            return;
+        }
+
+        footstepTimer -= Time.deltaTime;
+        if (footstepTimer <= 0f)
+        {
+            PlayMovementSFX(isRunning ? runFootstepSFX : walkFootstepSFX);
+            footstepTimer = isRunning ? runStepInterval : walkStepInterval;
+        }
+    }
+
+    private void PlayMovementSFX(string soundName)
+    {
+        if (Time.timeScale <= 0f || AudioSystem.Instance == null || string.IsNullOrEmpty(soundName))
+        {
+            return;
+        }
+
+        AudioSystem.Instance.PlaySFX(soundName);
     }
 
     private void OnEnable()

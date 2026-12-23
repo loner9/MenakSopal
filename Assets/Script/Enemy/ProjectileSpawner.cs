@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using MenakSopal.Audio;
 
 public class ProjectileSpawner : MonoBehaviour
 {
@@ -19,6 +20,12 @@ public class ProjectileSpawner : MonoBehaviour
     [Header("Pooling (Optional)")]
     [SerializeField] private bool usePooling = false;
     [SerializeField] private int poolSize = 10;
+
+    [Header("Audio Settings")]
+    [SerializeField] private string shootSFX = "projectile_shoot";
+    [SerializeField] private float shootSfxCooldown = 0.1f;
+
+    private float lastShootSfxTime = -99f;
     
     private Queue<GameObject> projectilePool;
     private GameObject player;
@@ -114,6 +121,13 @@ public class ProjectileSpawner : MonoBehaviour
             if (projectileScript != null)
             {
                 projectileScript.Initialize(direction, projectileSpeed, projectileDamage);
+            }
+
+            if (Time.timeScale > 0f && AudioSystem.Instance != null && !string.IsNullOrEmpty(shootSFX) &&
+                (Time.time - lastShootSfxTime >= shootSfxCooldown || Time.time < lastShootSfxTime))
+            {
+                AudioSystem.Instance.PlaySFX(shootSFX);
+                lastShootSfxTime = Time.time;
             }
         }
     }

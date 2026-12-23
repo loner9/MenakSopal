@@ -22,7 +22,24 @@ namespace MenakSopal.Audio
             public AudioClip GetRandomClip()
             {
                 if (clips == null || clips.Count == 0) return null;
-                return clips[Random.Range(0, clips.Count)];
+
+                int validCount = 0;
+                for (int i = 0; i < clips.Count; i++)
+                {
+                    if (clips[i] != null) validCount++;
+                }
+
+                if (validCount == 0) return null;
+
+                int targetIndex = Random.Range(0, validCount);
+                for (int i = 0; i < clips.Count; i++)
+                {
+                    if (clips[i] == null) continue;
+                    if (targetIndex == 0) return clips[i];
+                    targetIndex--;
+                }
+
+                return null;
             }
         }
 

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using MenakSopal.Audio;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -35,6 +36,7 @@ namespace MenakSopal.Cutscenes
         private Coroutine playbackCoroutine;
         private Coroutine fadeCoroutine;   // tracked so cleanup can kill orphaned fades
         private Queue<CutsceneData> cutsceneQueue = new Queue<CutsceneData>();
+        private readonly HashSet<NPC> cutsceneFacingOverrides = new HashSet<NPC>();
 
         // Cached references
         private NPCInteractionSystem interactionSystem;
@@ -572,6 +574,10 @@ namespace MenakSopal.Cutscenes
                     yield return StartCoroutine(StepMoveNPCTo(step));
                     break;
 
+                case CutsceneStep.StepType.FaceNPCTowards:
+                    StepFaceNPCTowards(step);
+                    break;
+
                 // ===== CAMERA =====
                 case CutsceneStep.StepType.CameraShake:
                     yield return StartCoroutine(StepCameraShake(step));
@@ -632,21 +638,39 @@ namespace MenakSopal.Cutscenes
 
                 // ===== AUDIO =====
                 case CutsceneStep.StepType.PlaySound:
-                    if (sfxSource != null && step.audioClip != null)
-                        sfxSource.PlayOneShot(step.audioClip);
+                    if (step.audioClip != null)
+                    {
+                        if (AudioSystem.Instance != null)
+                            AudioSystem.Instance.PlaySFX(step.audioClip);
+                        else if (sfxSource != null)
+                            sfxSource.PlayOneShot(step.audioClip);
+                    }
                     break;
 
                 case CutsceneStep.StepType.PlayMusic:
-                    if (musicSource != null && step.audioClip != null)
+                    if (step.audioClip != null)
                     {
-                        musicSource.clip = step.audioClip;
-                        musicSource.Play();
+                        if (AudioSystem.Instance != null)
+                        {
+                            AudioSystem.Instance.PlayMusic(step.audioClip, defaultFadeDuration);
+                        }
+                        else if (musicSource != null)
+                        {
+                            musicSource.clip = step.audioClip;
+                            musicSource.Play();
+                        }
                     }
                     break;
 
                 case CutsceneStep.StepType.StopMusic:
-                    if (musicSource != null)
+                    if (AudioSystem.Instance != null)
+                    {
+                        AudioSystem.Instance.StopMusic(defaultFadeDuration);
+                    }
+                    else if (musicSource != null)
+                    {
                         musicSource.Stop();
+                    }
                     break;
 
                 // ===== SCENE & AREA =====
@@ -714,6 +738,12 @@ namespace MenakSopal.Cutscenes
             {
                 // Find NPC and start dialogue
                 NPC npc = FindNPCByID(step.targetID);
+
+                // Apply optional facing override before dialogue transitions NPC to InteractionState
+                if (npc != null)
+                {
+                    ApplyCutsceneFacingSpec(npc, step.secondaryTargetID, defaultToPlayer: true);
+                }
 
                 // Start dialogue with override if provided
                 if (step.dialogueOverride != null)
@@ -848,6 +878,96 @@ namespace MenakSopal.Cutscenes
 
             npc.transform.position = targetTransform.position;
             npc.ResumeScheduleExecution();
+        }
+
+        private void StepFaceNPCTowards(CutsceneStep step)
+        {
+            if (string.IsNullOrEmpty(step.targetID))
+            {
+                Debug.LogWarning("[Cutscene] FaceNPCTowards: targetID (NPC ID) is empty!");
+                return;
+            }
+
+            NPC npc = FindNPCByID(step.targetID);
+            if (npc == null)
+            {
+                Debug.LogWarning($"[Cutscene] FaceNPCTowards: NPC '{step.targetID}' not found!");
+                return;
+            }
+
+            ApplyCutsceneFacingSpec(npc, step.secondaryTargetID, defaultToPlayer: false);
+        }
+
+        private void ApplyCutsceneFacingSpec(NPC npc, string facingSpec, bool defaultToPlayer)
+        {
+            if (npc == null) return;
+
+            string trimmedSpec = facingSpec?.Trim();
+            if (string.IsNullOrEmpty(trimmedSpec))
+            {
+                if (defaultToPlayer)
+                {
+                    npc.ClearInteractionFacingOverride();
+                    cutsceneFacingOverrides.Remove(npc);
+                }
+                else
+                {
+                    Debug.LogWarning($"[Cutscene] FaceNPCTowards: secondaryTargetID is empty for NPC '{npc.npcName}'.");
+                }
+                return;
+            }
+
+            cutsceneFacingOverrides.Add(npc);
+
+            if (trimmedSpec.Equals("none", System.StringComparison.OrdinalIgnoreCase) ||
+                trimmedSpec.Equals("keep", System.StringComparison.OrdinalIgnoreCase))
+            {
+                npc.SetInteractionKeepCurrentFacing();
+                return;
+            }
+
+            if (trimmedSpec.Equals("up", System.StringComparison.OrdinalIgnoreCase))
+            {
+                npc.SetInteractionFacingDirection(Vector2.up);
+                return;
+            }
+
+            if (trimmedSpec.Equals("down", System.StringComparison.OrdinalIgnoreCase))
+            {
+                npc.SetInteractionFacingDirection(Vector2.down);
+                return;
+            }
+
+            if (trimmedSpec.Equals("left", System.StringComparison.OrdinalIgnoreCase))
+            {
+                npc.SetInteractionFacingDirection(Vector2.left);
+                return;
+            }
+
+            if (trimmedSpec.Equals("right", System.StringComparison.OrdinalIgnoreCase))
+            {
+                npc.SetInteractionFacingDirection(Vector2.right);
+                return;
+            }
+
+            if (trimmedSpec.Equals("player", System.StringComparison.OrdinalIgnoreCase))
+            {
+                npc.ClearInteractionFacingOverride();
+                cutsceneFacingOverrides.Remove(npc);
+                npc.ApplyInteractionFacing();
+                return;
+            }
+
+            Transform lookTarget = FindTargetByID(trimmedSpec);
+            if (lookTarget != null)
+            {
+                npc.SetInteractionFacingTarget(lookTarget);
+            }
+            else
+            {
+                Debug.LogWarning($"[Cutscene] Face target '{trimmedSpec}' not found for NPC '{npc.npcName}'. Keeping current facing.");
+                npc.SetInteractionKeepCurrentFacing();
+            }
         }
 
         IEnumerator StepTransitionTime(TimeOfDay targetTime, float duration)
@@ -1189,6 +1309,14 @@ namespace MenakSopal.Cutscenes
                 fadeCanvasGroup.alpha = 0;
                 fadeCanvasGroup.blocksRaycasts = false;
             }
+
+            // Clear cutscene facing overrides
+            foreach (NPC npc in cutsceneFacingOverrides)
+            {
+                if (npc != null)
+                    npc.ClearInteractionFacingOverride();
+            }
+            cutsceneFacingOverrides.Clear();
         }
 
         List<string> GetCurrentFlags()

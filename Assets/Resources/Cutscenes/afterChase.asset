@@ -107,6 +107,36 @@ MonoBehaviour:
     timeOfDay: 0
     shakeIntensity: 1
     dialogueOverride: {fileID: 0}
+  - type: 11
+    stepName: 
+    targetID: mbok_randa
+    secondaryTargetID: pengawal1
+    textContent: 
+    duration: 0
+    delayBefore: 0
+    flagsToSet: []
+    flagsToRemove: []
+    requiredFlags: []
+    audioClip: {fileID: 0}
+    waitForCompletion: 1
+    timeOfDay: 0
+    shakeIntensity: 1
+    dialogueOverride: {fileID: 0}
+  - type: 11
+    stepName: 
+    targetID: pengawal1
+    secondaryTargetID: mbok_randa
+    textContent: 
+    duration: 0
+    delayBefore: 0
+    flagsToSet: []
+    flagsToRemove: []
+    requiredFlags: []
+    audioClip: {fileID: 0}
+    waitForCompletion: 1
+    timeOfDay: 0
+    shakeIntensity: 1
+    dialogueOverride: {fileID: 0}
   - type: 13
     stepName: 
     targetID: mbok_randa
@@ -140,7 +170,7 @@ MonoBehaviour:
   - type: 0
     stepName: 
     targetID: mbok_randa
-    secondaryTargetID: 
+    secondaryTargetID: pengawal1
     textContent: 
     duration: 1
     delayBefore: 0
@@ -170,7 +200,7 @@ MonoBehaviour:
   - type: 0
     stepName: 
     targetID: pengawal1
-    secondaryTargetID: 
+    secondaryTargetID: mbok_randa
     textContent: 
     duration: 1
     delayBefore: 0
@@ -201,7 +231,7 @@ MonoBehaviour:
   - type: 0
     stepName: 
     targetID: mbok_randa
-    secondaryTargetID: 
+    secondaryTargetID: pengawal1
     textContent: 
     duration: 1
     delayBefore: 0
@@ -274,6 +304,51 @@ MonoBehaviour:
     timeOfDay: 0
     shakeIntensity: 1
     dialogueOverride: {fileID: 0}
+  - type: 11
+    stepName: 
+    targetID: mbok_randa
+    secondaryTargetID: ki_ageng_sinawang
+    textContent: 
+    duration: 0
+    delayBefore: 0
+    flagsToSet: []
+    flagsToRemove: []
+    requiredFlags: []
+    audioClip: {fileID: 0}
+    waitForCompletion: 1
+    timeOfDay: 0
+    shakeIntensity: 1
+    dialogueOverride: {fileID: 0}
+  - type: 11
+    stepName: 
+    targetID: ki_ageng_sinawang
+    secondaryTargetID: mbok_randa
+    textContent: 
+    duration: 0
+    delayBefore: 0
+    flagsToSet: []
+    flagsToRemove: []
+    requiredFlags: []
+    audioClip: {fileID: 0}
+    waitForCompletion: 1
+    timeOfDay: 0
+    shakeIntensity: 1
+    dialogueOverride: {fileID: 0}
+  - type: 11
+    stepName: 
+    targetID: raden_ayu_saraswati
+    secondaryTargetID: mbok_randa
+    textContent: 
+    duration: 0
+    delayBefore: 0
+    flagsToSet: []
+    flagsToRemove: []
+    requiredFlags: []
+    audioClip: {fileID: 0}
+    waitForCompletion: 1
+    timeOfDay: 0
+    shakeIntensity: 1
+    dialogueOverride: {fileID: 0}
   - type: 13
     stepName: 
     targetID: mbok_randa
@@ -307,7 +382,7 @@ MonoBehaviour:
   - type: 0
     stepName: 
     targetID: mbok_randa
-    secondaryTargetID: 
+    secondaryTargetID: ki_ageng_sinawang
     textContent: 
     duration: 1
     delayBefore: 0
@@ -337,7 +412,7 @@ MonoBehaviour:
   - type: 0
     stepName: 
     targetID: ki_ageng_sinawang
-    secondaryTargetID: 
+    secondaryTargetID: mbok_randa
     textContent: 
     duration: 1
     delayBefore: 0
@@ -368,7 +443,7 @@ MonoBehaviour:
   - type: 0
     stepName: 
     targetID: raden_ayu_saraswati
-    secondaryTargetID: 
+    secondaryTargetID: mbok_randa
     textContent: 
     duration: 1
     delayBefore: 0
@@ -399,7 +474,7 @@ MonoBehaviour:
   - type: 0
     stepName: 
     targetID: mbok_randa
-    secondaryTargetID: 
+    secondaryTargetID: ki_ageng_sinawang
     textContent: 
     duration: 1
     delayBefore: 0

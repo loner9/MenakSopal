@@ -18,12 +18,8 @@ public class NPCInteractionState : NPCState
         // Stop movement
         npc.MoveNPC(Vector2.zero);
         
-        // Face the player
-        if (npc.player != null)
-        {
-            Vector2 directionToPlayer = (npc.player.position - npc.transform.position).normalized;
-            npc.SetAnimationDirection(directionToPlayer);
-        }
+        // Face the player or cutscene override target
+        npc.ApplyInteractionFacing();
         
         // Set animation to idle (speed = 0 but facing player)
         if (npc.animator != null)
@@ -52,8 +48,10 @@ public class NPCInteractionState : NPCState
         
         interactionTimer += Time.deltaTime;
         
-        // End interaction if player moves away or time limit reached
-        if (!npc.isPlayerInRange || interactionTimer >= maxInteractionTime)
+        bool isInActiveDialogue = NPCInteractionSystem.Instance != null && NPCInteractionSystem.Instance.IsInDialogueWith(npc);
+
+        // End interaction if player moves away or time limit reached (unless actively in dialogue)
+        if (!isInActiveDialogue && (!npc.isPlayerInRange || interactionTimer >= maxInteractionTime))
         {
             // Return to previous state or idle based on schedule
             if (npc.HasNewScheduleCommand())
@@ -67,11 +65,14 @@ public class NPCInteractionState : NPCState
             return;
         }
         
-        // Keep facing the player during interaction
-        if (npc.player != null && npc.isPlayerInRange)
+        // Keep facing the override target or player during interaction
+        if (npc.CurrentInteractionFacingMode != NPC.InteractionFacingMode.Player)
         {
-            Vector2 directionToPlayer = (npc.player.position - npc.transform.position).normalized;
-            npc.SetAnimationDirection(directionToPlayer);
+            npc.ApplyInteractionFacing();
+        }
+        else if (npc.player != null && npc.isPlayerInRange)
+        {
+            npc.ApplyInteractionFacing();
         }
     }
 

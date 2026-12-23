@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Aoiti.Pathfinding;
 using Unity.VisualScripting;
 using UnityEngine;
+using MenakSopal.Audio;
 
 public class Enemy : MonoBehaviour, IDamageable, IEnemyMoveable, ITriggerCheckable, IAnimationHandler, IKnockbackable
 {
@@ -20,6 +21,23 @@ public class Enemy : MonoBehaviour, IDamageable, IEnemyMoveable, ITriggerCheckab
 
     [Header("Knockback Settings")]
     [field: SerializeField] private float knockbackResistance = 1f;
+
+    [Header("Audio Settings")]
+    [SerializeField] private string aggroSFX = "enemy_aggro";
+    [SerializeField] private string hurtSFX = "attack_hit";
+    [SerializeField] private string deathSFX = "enemy_death";
+    [SerializeField] private string footstepSFX = "enemy_footstep";
+    [SerializeField] private string meleeAttackSFX = "monster_attack";
+    [SerializeField] private float aggroSfxCooldown = 1.5f;
+    [SerializeField] private float hurtSfxCooldown = 0.08f;
+    [SerializeField] private float footstepSfxCooldown = 0.25f;
+    [SerializeField] private float attackSfxCooldown = 0.25f;
+
+    private float lastAggroSfxTime = -99f;
+    private float lastHurtSfxTime = -99f;
+    private float lastFootstepSfxTime = -99f;
+    private float lastAttackSfxTime = -99f;
+    private bool hasDied = false;
 
     private KnockbackHandler knockbackHandler;
 
@@ -139,6 +157,10 @@ public class Enemy : MonoBehaviour, IDamageable, IEnemyMoveable, ITriggerCheckab
         // Only process animation events if enemy is alive and has a valid state
         if (StateMachine != null && StateMachine.CurrentEnemyState != null && CurrentHealth > 0)
         {
+            if (triggerType == AnimationTriggerType.PlayFootstepSound)
+            {
+                PlayFootstepSFX();
+            }
             StateMachine.CurrentEnemyState.AnimationTriggerEvent(triggerType);
         }
         else
@@ -152,9 +174,39 @@ public class Enemy : MonoBehaviour, IDamageable, IEnemyMoveable, ITriggerCheckab
         if (this.isAggroed != isAggroed)
         {
             Debug.Log($"{gameObject.name}: Aggro Status Changed: {this.isAggroed} -> {isAggroed}");
+            if (isAggroed && CurrentHealth > 0)
+            {
+                PlayEnemySFX(aggroSFX, ref lastAggroSfxTime, aggroSfxCooldown);
+            }
             EnemyEvents.RaiseEnemyAggroChanged(this, isAggroed);
         }
         this.isAggroed = isAggroed;
+    }
+
+    public void PlayAttackSFX()
+    {
+        PlayEnemySFX(meleeAttackSFX, ref lastAttackSfxTime, attackSfxCooldown);
+    }
+
+    public void PlayFootstepSFX()
+    {
+        PlayEnemySFX(footstepSFX, ref lastFootstepSfxTime, footstepSfxCooldown);
+    }
+
+    protected void PlayEnemySFX(string soundName, ref float lastPlayTime, float cooldown = 0f)
+    {
+        if (Time.timeScale <= 0f || AudioSystem.Instance == null || string.IsNullOrEmpty(soundName))
+        {
+            return;
+        }
+
+        if (cooldown > 0f && Time.time - lastPlayTime < cooldown && Time.time >= lastPlayTime)
+        {
+            return;
+        }
+
+        AudioSystem.Instance.PlaySFX(soundName);
+        lastPlayTime = Time.time;
     }
 
     public void setAttackRangeStatus(bool isInAttackRange)
@@ -329,10 +381,20 @@ public class Enemy : MonoBehaviour, IDamageable, IEnemyMoveable, ITriggerCheckab
         {
             Die();
         }
+        else
+        {
+            PlayEnemySFX(hurtSFX, ref lastHurtSfxTime, hurtSfxCooldown);
+        }
     }
 
     public void Die()
     {
+        if (hasDied) return;
+        hasDied = true;
+
+        float unusedLastTime = -99f;
+        PlayEnemySFX(deathSFX, ref unusedLastTime, 0f);
+
         // Fire death event BEFORE cleanup
         EnemyEvents.RaiseEnemyDied(this, enemyType);
 

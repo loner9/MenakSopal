@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using MenakSopal.Audio;
 
 public class RangedEnemy : Enemy
 {
@@ -16,6 +17,12 @@ public class RangedEnemy : Enemy
     [SerializeField] private float detectionRange = 10f;
     [SerializeField] private LayerMask playerLayer = 1;
     [SerializeField] private LayerMask obstacleLayer = 256;
+
+    [Header("Ranged Audio Settings")]
+    [SerializeField] private string shootSFX = "projectile_shoot";
+    [SerializeField] private float shootSfxCooldown = 0.1f;
+
+    private float lastShootSfxTime = -99f;
     
     private float lastAttackTime = 0f;
     private GameObject player;
@@ -123,6 +130,13 @@ public class RangedEnemy : Enemy
         
         // Update last attack time
         lastAttackTime = Time.time;
+
+        if (Time.timeScale > 0f && AudioSystem.Instance != null && !string.IsNullOrEmpty(shootSFX) &&
+            (Time.time - lastShootSfxTime >= shootSfxCooldown || Time.time < lastShootSfxTime))
+        {
+            AudioSystem.Instance.PlaySFX(shootSFX);
+            lastShootSfxTime = Time.time;
+        }
         
         Debug.Log($"RangedEnemy {gameObject.name} fired projectile at {direction}");
     }

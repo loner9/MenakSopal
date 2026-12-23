@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using MenakSopal.Audio;
 
 namespace MenakSopal.ChaseMinigame
 {
@@ -25,6 +26,18 @@ namespace MenakSopal.ChaseMinigame
         [Header("Input Settings")]
         [SerializeField] private bool enableInput = true;
 
+        [Header("Audio Settings")]
+        [SerializeField] private string laneSwitchSFX = "chase_lane_switch";
+        [SerializeField] private string obstacleHitSFX = "chase_obstacle_hit";
+        [SerializeField] private string boostSFX = "chase_boost";
+        [SerializeField] private string runFootstepSFX = "footstep_run";
+        [SerializeField] private float obstacleHitSfxCooldown = 0.2f;
+        [SerializeField] private float runStepInterval = 0.24f;
+
+        private ChaseLevelManager levelManager;
+        private float lastObstacleHitSfxTime = -99f;
+        private float footstepTimer = 0f;
+
         public event Action<int> OnSafetyStepChanged;
         public event Action OnPlayerCaught; // Game Over trigger
 
@@ -36,6 +49,7 @@ namespace MenakSopal.ChaseMinigame
         {
             if (laneManager == null) laneManager = FindFirstObjectByType<LaneManager>();
             if (chaserController == null) chaserController = FindFirstObjectByType<ChaserController>();
+            levelManager = FindFirstObjectByType<ChaseLevelManager>();
 
             currentSafetyStep = maxSafetySteps;
             UpdatePositionImmediate();
@@ -48,6 +62,7 @@ namespace MenakSopal.ChaseMinigame
                 HandleInput();
             }
 
+            UpdateRunningFootsteps();
             SmoothMoveToTarget();
         }
 
@@ -71,6 +86,7 @@ namespace MenakSopal.ChaseMinigame
             if (nextLane != currentLane)
             {
                 currentLane = nextLane;
+                PlayChaseSFX(laneSwitchSFX);
             }
         }
 
@@ -89,6 +105,11 @@ namespace MenakSopal.ChaseMinigame
                 enableInput = false;
                 OnPlayerCaught?.Invoke();
             }
+            else if (Time.time - lastObstacleHitSfxTime >= obstacleHitSfxCooldown || Time.time < lastObstacleHitSfxTime)
+            {
+                PlayChaseSFX(obstacleHitSFX);
+                lastObstacleHitSfxTime = Time.time;
+            }
         }
 
         /// <summary>
@@ -99,8 +120,36 @@ namespace MenakSopal.ChaseMinigame
             if (currentSafetyStep < maxSafetySteps)
             {
                 currentSafetyStep++;
+                PlayChaseSFX(boostSFX);
                 OnSafetyStepChanged?.Invoke(currentSafetyStep);
             }
+        }
+
+        private void UpdateRunningFootsteps()
+        {
+            if (Time.timeScale <= 0f || currentSafetyStep <= 0) return;
+            if (levelManager == null || levelManager.CurrentState != ChaseGameState.Playing)
+            {
+                footstepTimer = Mathf.Min(footstepTimer, 0.08f);
+                return;
+            }
+
+            footstepTimer -= Time.deltaTime;
+            if (footstepTimer <= 0f)
+            {
+                PlayChaseSFX(runFootstepSFX);
+                footstepTimer = runStepInterval;
+            }
+        }
+
+        private void PlayChaseSFX(string soundName)
+        {
+            if (Time.timeScale <= 0f || AudioSystem.Instance == null || string.IsNullOrEmpty(soundName))
+            {
+                return;
+            }
+
+            AudioSystem.Instance.PlaySFX(soundName);
         }
 
         private void SmoothMoveToTarget()
@@ -140,6 +189,8 @@ namespace MenakSopal.ChaseMinigame
             currentLane = initialLane;
             currentSafetyStep = maxSafetySteps;
             enableInput = true;
+            footstepTimer = 0f;
+            lastObstacleHitSfxTime = -99f;
             UpdatePositionImmediate();
         }
     }

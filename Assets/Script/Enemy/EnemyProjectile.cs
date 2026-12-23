@@ -1,4 +1,5 @@
 using UnityEngine;
+using MenakSopal.Audio;
 
 public class EnemyProjectile : MonoBehaviour
 {
@@ -11,6 +12,13 @@ public class EnemyProjectile : MonoBehaviour
     [Header("Knockback Settings")]
     [SerializeField] private float knockbackForce = 6f;
     [SerializeField] private float knockbackDuration = 0.3f;
+
+    [Header("Audio Settings")]
+    [SerializeField] private string obstacleHitSFX = "projectile_hit";
+    [SerializeField] private string playerHitSFX = "projectile_hit";
+    [SerializeField] private float hitSfxCooldown = 0.08f;
+
+    private static float lastHitSfxTime = -99f;
     
     private Vector2 direction;
     private float lifetimeTimer;
@@ -76,6 +84,8 @@ public class EnemyProjectile : MonoBehaviour
         {
             playerHealth.takeDamage(damage);
         }
+
+        PlayHitSFX(playerHitSFX);
         
         // Apply knockback to player
         IKnockbackable playerKnockback = playerCollider.GetComponent<IKnockbackable>();
@@ -95,11 +105,28 @@ public class EnemyProjectile : MonoBehaviour
     private void HitObstacle(Collider2D obstacleCollider)
     {
         Debug.Log($"Projectile hit obstacle: {obstacleCollider.name}");
+        PlayHitSFX(obstacleHitSFX);
         
         if (destroyOnImpact)
         {
             DestroyProjectile();
         }
+    }
+
+    private void PlayHitSFX(string soundName)
+    {
+        if (Time.timeScale <= 0f || AudioSystem.Instance == null || string.IsNullOrEmpty(soundName))
+        {
+            return;
+        }
+
+        if (Time.time - lastHitSfxTime < hitSfxCooldown && Time.time >= lastHitSfxTime)
+        {
+            return;
+        }
+
+        AudioSystem.Instance.PlaySFX(soundName);
+        lastHitSfxTime = Time.time;
     }
     
     private void DestroyProjectile()

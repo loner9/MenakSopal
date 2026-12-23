@@ -1,3 +1,4 @@
+using MenakSopal.Audio;
 using UnityEngine;
 
 public class ForceDialogueTrigger : MonoBehaviour
@@ -29,6 +30,7 @@ public class ForceDialogueTrigger : MonoBehaviour
     [Header("Audio")]
     [Tooltip("Sound to play when dialogue triggers")]
     public AudioClip triggerSound;
+    [SerializeField] private string triggerSoundName = "dialogue_trigger";
     
     // Private variables
     private bool hasTriggered = false;
@@ -110,7 +112,18 @@ public class ForceDialogueTrigger : MonoBehaviour
         }
         
         // Play trigger sound
-        if (triggerSound != null && audioSource != null)
+        if (AudioSystem.Instance != null)
+        {
+            if (triggerSound != null)
+            {
+                AudioSystem.Instance.PlaySFX(triggerSound);
+            }
+            else if (!string.IsNullOrEmpty(triggerSoundName))
+            {
+                AudioSystem.Instance.PlaySFX(triggerSoundName);
+            }
+        }
+        else if (triggerSound != null && audioSource != null)
         {
             audioSource.PlayOneShot(triggerSound);
         }

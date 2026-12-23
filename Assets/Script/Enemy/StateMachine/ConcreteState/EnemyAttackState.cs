@@ -54,6 +54,7 @@ public class EnemyAttackState : EnemyState
         {
             enemy.animator.SetTrigger(AttackHash);
         }
+        enemy.PlayAttackSFX();
     }
 
     public override void ExitState()
@@ -110,6 +111,7 @@ public class EnemyAttackState : EnemyState
                 {
                     enemy.animator.SetTrigger(AttackHash);
                 }
+                enemy.PlayAttackSFX();
             }
         }
 

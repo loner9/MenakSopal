@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using MenakSopal.Audio;
 
 public class PlayerAttack : MonoBehaviour
 {
@@ -13,6 +14,9 @@ public class PlayerAttack : MonoBehaviour
     [Header("Attack Box Positioning")]
     [SerializeField] private float attackBoxDistance = 1.5f;
     [SerializeField] private Vector2 attackBoxOffset = Vector2.zero;
+
+    [Header("Audio Settings")]
+    [SerializeField] private string attackSFX = "attack";
 
 
     private PlayerActions playerActions;
@@ -101,6 +105,11 @@ public class PlayerAttack : MonoBehaviour
         if (playerAnimation != null)
         {
             playerAnimation.setAttackAnimation();
+        }
+
+        if (Time.timeScale > 0f && AudioSystem.Instance != null && !string.IsNullOrEmpty(attackSFX))
+        {
+            AudioSystem.Instance.PlaySFX(attackSFX);
         }
     }
 

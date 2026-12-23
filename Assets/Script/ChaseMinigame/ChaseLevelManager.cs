@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using MenakSopal.Audio;
 
 namespace MenakSopal.ChaseMinigame
 {
@@ -31,6 +32,11 @@ namespace MenakSopal.ChaseMinigame
         [Header("State Settings")]
         [SerializeField] private bool autoStartOnLoad = false;
         [SerializeField] private ChaseGameState currentState = ChaseGameState.Ready;
+
+        [Header("Audio Settings")]
+        [SerializeField] private string chaseStartSFX = "chase_start";
+        [SerializeField] private string chaseFinishSFX = "chase_finish";
+        [SerializeField] private string chaseCaughtSFX = "chase_caught";
 
         public event Action<ChaseGameState> OnGameStateChanged;
 
@@ -93,6 +99,7 @@ namespace MenakSopal.ChaseMinigame
         public void StartLevel()
         {
             SetState(ChaseGameState.Playing);
+            PlayChaseLevelSFX(chaseStartSFX);
 
             if (chaserController != null)
             {
@@ -119,7 +126,12 @@ namespace MenakSopal.ChaseMinigame
 
         private void HandlePlayerCaught()
         {
+            bool wasPlaying = currentState == ChaseGameState.Playing;
             SetState(ChaseGameState.Defeat);
+            if (wasPlaying)
+            {
+                PlayChaseLevelSFX(chaseCaughtSFX);
+            }
 
             if (chaserController != null) chaserController.StopRunning();
             if (obstacleSpawner != null)
@@ -130,7 +142,12 @@ namespace MenakSopal.ChaseMinigame
 
         private void HandleVictory()
         {
+            bool wasPlaying = currentState == ChaseGameState.Playing;
             SetState(ChaseGameState.Victory);
+            if (wasPlaying)
+            {
+                PlayChaseLevelSFX(chaseFinishSFX);
+            }
 
             if (chaserController != null) chaserController.StopRunning();
             if (playerController != null) playerController.SetInputEnabled(false);
@@ -138,6 +155,16 @@ namespace MenakSopal.ChaseMinigame
             {
                 obstacleSpawner.ClearAllObstacles();
             }
+        }
+
+        private void PlayChaseLevelSFX(string soundName)
+        {
+            if (Time.timeScale <= 0f || AudioSystem.Instance == null || string.IsNullOrEmpty(soundName))
+            {
+                return;
+            }
+
+            AudioSystem.Instance.PlaySFX(soundName);
         }
 
         private void SetState(ChaseGameState newState)

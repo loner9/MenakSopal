@@ -28,6 +28,8 @@ namespace MenakSopal.Audio
         [HideInInspector] public float sfxVolume = 1f;
 
         private List<AudioSource> sfxPool = new List<AudioSource>();
+        private Dictionary<string, float> sfxCooldowns = new Dictionary<string, float>();
+        private Dictionary<AudioClip, float> clipCooldowns = new Dictionary<AudioClip, float>();
         private Coroutine musicFadeCoroutine;
 
         private const string MASTER_VOL_KEY = "Audio_MasterVolume";
@@ -182,7 +184,7 @@ namespace MenakSopal.Audio
         // SFX Playback
         public void PlaySFX(string soundName)
         {
-            if (library == null) return;
+            if (string.IsNullOrEmpty(soundName) || library == null) return;
             var group = library.GetSoundGroup(soundName);
             if (group == null)
             {
@@ -197,7 +199,7 @@ namespace MenakSopal.Audio
 
             float baseVol = group.volume + Random.Range(-group.volumeVariance, group.volumeVariance);
             float finalVolume = Mathf.Clamp01(baseVol * GetEffectiveSFXVolume());
-            float finalPitch = group.pitch + Random.Range(-group.pitchVariance, group.pitchVariance);
+            float finalPitch = Mathf.Max(0.1f, group.pitch + Random.Range(-group.pitchVariance, group.pitchVariance));
 
             source.pitch = finalPitch;
             source.PlayOneShot(clip, finalVolume);
@@ -206,17 +208,67 @@ namespace MenakSopal.Audio
             StartCoroutine(ReturnToPool(source, duration));
         }
 
+        public void PlaySFX(AudioClip clip, float volumeScale = 1f, float pitch = 1f, float pitchVariance = 0f)
+        {
+            if (clip == null) return;
+
+            AudioSource source = GetAvailableSfxSource();
+
+            float finalVolume = Mathf.Clamp01(volumeScale * GetEffectiveSFXVolume());
+            float finalPitch = pitchVariance > 0f
+                ? pitch + Random.Range(-pitchVariance, pitchVariance)
+                : pitch;
+            finalPitch = Mathf.Max(0.1f, finalPitch);
+
+            source.pitch = finalPitch;
+            source.PlayOneShot(clip, finalVolume);
+
+            float duration = clip.length / Mathf.Max(0.1f, Mathf.Abs(finalPitch));
+            StartCoroutine(ReturnToPool(source, duration));
+        }
+
+        public void PlaySFXWithCooldown(string soundName, float cooldown = 0.08f)
+        {
+            if (string.IsNullOrEmpty(soundName)) return;
+
+            float now = Time.unscaledTime;
+            if (sfxCooldowns.TryGetValue(soundName, out float nextAllowed) && now < nextAllowed)
+            {
+                return;
+            }
+
+            sfxCooldowns[soundName] = now + Mathf.Max(0f, cooldown);
+            PlaySFX(soundName);
+        }
+
+        public void PlaySFXWithCooldown(AudioClip clip, float cooldown = 0.08f, float volumeScale = 1f, float pitch = 1f, float pitchVariance = 0f)
+        {
+            if (clip == null) return;
+
+            float now = Time.unscaledTime;
+            if (clipCooldowns.TryGetValue(clip, out float nextAllowed) && now < nextAllowed)
+            {
+                return;
+            }
+
+            clipCooldowns[clip] = now + Mathf.Max(0f, cooldown);
+            PlaySFX(clip, volumeScale, pitch, pitchVariance);
+        }
+
         private IEnumerator ReturnToPool(AudioSource source, float delay)
         {
-            yield return new WaitForSeconds(delay);
-            source.Stop();
-            source.gameObject.SetActive(false);
+            yield return new WaitForSecondsRealtime(Mathf.Max(0.05f, delay));
+            if (source != null)
+            {
+                source.Stop();
+                source.gameObject.SetActive(false);
+            }
         }
 
         // Music Playback
         public void PlayMusic(string soundName, float fadeDuration = 1.0f)
         {
-            if (library == null) return;
+            if (string.IsNullOrEmpty(soundName) || library == null) return;
             var group = library.GetSoundGroup(soundName);
             if (group == null)
             {
@@ -245,15 +297,38 @@ namespace MenakSopal.Audio
             musicFadeCoroutine = StartCoroutine(CrossFadeMusic(clip, fadeDuration));
         }
 
+        public void StopMusic(float fadeDuration = 0.5f)
+        {
+            if (musicSource == null) return;
+            if (musicFadeCoroutine != null) StopCoroutine(musicFadeCoroutine);
+            musicFadeCoroutine = StartCoroutine(FadeOutMusic(fadeDuration));
+        }
+
+        private IEnumerator FadeOutMusic(float duration)
+        {
+            float startVolume = musicSource.volume;
+            if (duration > 0.001f && musicSource.isPlaying)
+            {
+                for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
+                {
+                    musicSource.volume = Mathf.Lerp(startVolume, 0f, t / duration);
+                    yield return null;
+                }
+            }
+            musicSource.Stop();
+            musicSource.volume = 0f;
+            musicFadeCoroutine = null;
+        }
+
         private IEnumerator CrossFadeMusic(AudioClip newClip, float duration)
         {
             float startVolume = musicSource.volume;
             float targetVolume = GetEffectiveMusicVolume();
 
             // Fade Out
-            if (musicSource.isPlaying)
+            if (musicSource.isPlaying && duration > 0.001f)
             {
-                for (float t = 0; t < duration; t += Time.deltaTime)
+                for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
                 {
                     musicSource.volume = Mathf.Lerp(startVolume, 0, t / duration);
                     yield return null;
@@ -270,12 +345,16 @@ namespace MenakSopal.Audio
             musicSource.Play();
 
             // Fade In
-            for (float t = 0; t < duration; t += Time.deltaTime)
+            if (duration > 0.001f)
             {
-                musicSource.volume = Mathf.Lerp(0, targetVolume, t / duration);
-                yield return null;
+                for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
+                {
+                    musicSource.volume = Mathf.Lerp(0, targetVolume, t / duration);
+                    yield return null;
+                }
             }
             musicSource.volume = targetVolume;
+            musicFadeCoroutine = null;
         }
     }
 }

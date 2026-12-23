@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System;
+using MenakSopal.Audio;
 
 namespace MenakSopal.ChaseMinigame
 {
@@ -60,6 +61,10 @@ namespace MenakSopal.ChaseMinigame
         [SerializeField] private string defaultDefeatTitle = "Tertangkap!";
         [TextArea(2, 4)]
         [SerializeField] private string defaultDefeatMessage = "Pengejar berhasil menangkapmu! Coba lagi dan perhatikan rintangan di depan.";
+
+        [Header("Audio Settings")]
+        [SerializeField] private string confirmSFX = "confirm";
+        [SerializeField] private string cancelSFX = "cancel";
 
         public event Action OnStartButtonClicked;
         public event Action OnVictoryContinueClicked;
@@ -168,6 +173,10 @@ namespace MenakSopal.ChaseMinigame
         private void OnClickStart()
         {
             HideAllPanels();
+            if (levelManager == null)
+            {
+                PlayUISFX(confirmSFX);
+            }
             OnStartButtonClicked?.Invoke();
 
             if (levelManager != null)
@@ -178,6 +187,7 @@ namespace MenakSopal.ChaseMinigame
 
         private void OnClickVictoryContinue()
         {
+            PlayUISFX(confirmSFX);
             var npcSystem = FindFirstObjectByType<NPCInteractionSystem>();
             if (npcSystem != null && npcSystem.HasGameFlag("chase_sequence"))
             {
@@ -203,6 +213,10 @@ namespace MenakSopal.ChaseMinigame
         private void OnClickRetry()
         {
             HideAllPanels();
+            if (levelManager == null)
+            {
+                PlayUISFX(confirmSFX);
+            }
             OnRetryButtonClicked?.Invoke();
 
             if (levelManager != null)
@@ -213,11 +227,22 @@ namespace MenakSopal.ChaseMinigame
 
         private void OnClickExit()
         {
+            PlayUISFX(cancelSFX);
             if (!string.IsNullOrEmpty(defeatExitSceneName))
             {
                 Time.timeScale = 1f;
                 UnityEngine.SceneManagement.SceneManager.LoadScene(defeatExitSceneName);
             }
+        }
+
+        private void PlayUISFX(string soundName)
+        {
+            if (AudioSystem.Instance == null || string.IsNullOrEmpty(soundName))
+            {
+                return;
+            }
+
+            AudioSystem.Instance.PlaySFX(soundName);
         }
 
         private void ReturnToMainScene()

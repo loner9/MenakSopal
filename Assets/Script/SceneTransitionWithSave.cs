@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
+using MenakSopal.Audio;
 
 /// <summary>
 /// Scene transition system with automatic save functionality.
@@ -16,6 +17,12 @@ public class SceneTransitionWithSave : MonoBehaviour
     [Header("Save Settings")]
     public bool saveOnlyIfProgressed = true; // Only save if story flags changed
     public string[] importantFlags; // Flags that indicate story progression
+
+    [Header("Audio Settings")]
+    [SerializeField] private string sceneTransitionSFX = "scene_transition";
+    [SerializeField] private float transitionSfxCooldown = 0.5f;
+
+    private float lastTransitionSfxTime = -99f;
     
     private static SceneTransitionWithSave instance;
     public static SceneTransitionWithSave Instance
@@ -108,6 +115,13 @@ public class SceneTransitionWithSave : MonoBehaviour
     IEnumerator PrepareSceneTransition(string targetScene)
     {
         Debug.Log($"[SceneTransition] Preparing transition to: {targetScene}");
+
+        if (AudioSystem.Instance != null && !string.IsNullOrEmpty(sceneTransitionSFX) &&
+            (Time.unscaledTime - lastTransitionSfxTime >= transitionSfxCooldown || Time.unscaledTime < lastTransitionSfxTime))
+        {
+            AudioSystem.Instance.PlaySFX(sceneTransitionSFX);
+            lastTransitionSfxTime = Time.unscaledTime;
+        }
         
         // Auto-save before transition
         if (autoSaveBeforeTransition && ShouldSaveForTransition() && GameSaveManager.Instance != null)

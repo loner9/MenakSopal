@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using MenakSopal.Audio;
 using UnityEngine;
 
 public class QuestManager : MonoBehaviour
@@ -10,6 +11,13 @@ public class QuestManager : MonoBehaviour
 
     [Header("Quest Collections")]
     public List<QuestData> availableQuests = new List<QuestData>();
+
+    [Header("Audio")]
+    [SerializeField] private string questStartedSoundName = "questStarted";
+    [SerializeField] private string questCompletedSoundName = "questDone";
+    [SerializeField] private string questFailedSoundName = "quest_failed";
+    [SerializeField] private string objectiveStartedSoundName = "objectiveStarted";
+    [SerializeField] private string objectiveCompletedSoundName = "objectiveDone";
 
     // Singleton instance
     public static QuestManager Instance { get; private set; }
@@ -170,6 +178,7 @@ public class QuestManager : MonoBehaviour
             objective.currentAmount = 0;
         }
 
+        PlayQuestSFX(questStartedSoundName);
         OnQuestStarted?.Invoke(quest);
         QuestEvents.InvokeQuestStarted(quest);
 
@@ -220,6 +229,7 @@ public class QuestManager : MonoBehaviour
         // Give rewards
         GiveQuestRewards(quest);
 
+        PlayQuestSFX(questCompletedSoundName);
         OnQuestCompleted?.Invoke(quest);
         QuestEvents.InvokeQuestCompleted(quest);
 
@@ -257,6 +267,7 @@ public class QuestManager : MonoBehaviour
             }
         }
 
+        PlayQuestSFX(questFailedSoundName);
         OnQuestFailed?.Invoke(quest);
         QuestEvents.InvokeQuestFailed(quest);
 
@@ -274,6 +285,7 @@ public class QuestManager : MonoBehaviour
         quest.status = QuestStatus.Abandoned;
         activeQuests.Remove(quest);
 
+        PlayQuestSFX(questFailedSoundName);
         OnQuestAbandoned?.Invoke(quest);
         QuestEvents.InvokeQuestAbandoned(quest);
 
@@ -303,11 +315,17 @@ public class QuestManager : MonoBehaviour
             AddGameFlag(objective.flagToSetOnComplete);
         }
 
+        bool willAutoCompleteQuest = quest.autoComplete && quest.IsCompleted();
+        if (!willAutoCompleteQuest)
+        {
+            PlayQuestSFX(objectiveCompletedSoundName);
+        }
+
         OnObjectiveCompleted?.Invoke(quest, objective);
         QuestEvents.InvokeObjectiveCompleted(quest, objective);
 
         // Check if quest should auto-complete
-        if (quest.autoComplete && quest.IsCompleted())
+        if (willAutoCompleteQuest)
         {
             CompleteQuest(quest);
         }
@@ -667,6 +685,14 @@ public class QuestManager : MonoBehaviour
     }
 
     #endregion
+
+    private void PlayQuestSFX(string soundName)
+    {
+        if (AudioSystem.Instance != null && !string.IsNullOrEmpty(soundName))
+        {
+            AudioSystem.Instance.PlaySFX(soundName);
+        }
+    }
 
     private void OnDestroy()
     {

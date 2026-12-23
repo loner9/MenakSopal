@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using MenakSopal.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -419,7 +420,7 @@ public class MonologueSystem : MonoBehaviour
         SetupMonologueUI(monologue);
 
         // Play start sound
-        PlayAudioClip(defaultMonologueStartSound);
+        PlayAudioClip(defaultMonologueStartSound, "monologue_start");
 
         // Show text with typewriter effect
         if (enableTypewriterEffect)
@@ -557,9 +558,9 @@ public class MonologueSystem : MonoBehaviour
             }
 
             // Play typewriter sound occasionally
-            if (i % 3 == 0)
+            if (i > 0 && i % 3 == 0 && text[i - 1] != ' ')
             {
-                PlayAudioClip(defaultTypewriterSound);
+                PlayAudioClip(defaultTypewriterSound, "monologue_type", useCooldown: true, cooldown: 0.06f);
             }
 
             yield return new WaitForSeconds(typewriterSpeed);
@@ -715,9 +716,26 @@ public class MonologueSystem : MonoBehaviour
     }
 
 
-    private void PlayAudioClip(AudioClip clip)
+    private void PlayAudioClip(AudioClip clip, string fallbackGroupName = null, bool useCooldown = false, float cooldown = 0.05f)
     {
-        if (audioSource != null && clip != null)
+        if (AudioSystem.Instance != null)
+        {
+            if (clip != null)
+            {
+                if (useCooldown)
+                    AudioSystem.Instance.PlaySFXWithCooldown(clip, cooldown);
+                else
+                    AudioSystem.Instance.PlaySFX(clip);
+            }
+            else if (!string.IsNullOrEmpty(fallbackGroupName))
+            {
+                if (useCooldown)
+                    AudioSystem.Instance.PlaySFXWithCooldown(fallbackGroupName, cooldown);
+                else
+                    AudioSystem.Instance.PlaySFX(fallbackGroupName);
+            }
+        }
+        else if (audioSource != null && clip != null)
         {
             audioSource.PlayOneShot(clip);
         }

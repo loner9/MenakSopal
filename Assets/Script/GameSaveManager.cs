@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using MenakSopal.Audio;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -39,6 +40,11 @@ public class GameSaveManager : MonoBehaviour
     [Header("Debug")]
     [SerializeField] private bool enableDebugLogs = true;
     [SerializeField] private bool showSaveNotifications = true;
+
+    [Header("Audio")]
+    [SerializeField] private string saveSuccessSoundName = "save_success";
+    [SerializeField] private string loadSuccessSoundName = "load_success";
+    [SerializeField] private string saveErrorSoundName = "ui_error";
 
     // Singleton instance
 
@@ -234,6 +240,7 @@ public class GameSaveManager : MonoBehaviour
 
             LogDebug($"Game saved to slot: {slotName}");
             ShowSaveNotification($"Game saved: {slotName}");
+            PlaySaveSFX(saveSuccessSoundName);
 
 
             OnGameSaved?.Invoke(slotName);
@@ -242,6 +249,7 @@ public class GameSaveManager : MonoBehaviour
         catch (Exception e)
         {
             LogError($"Failed to save game to slot {slotName}: {e.Message}");
+            PlaySaveSFX(saveErrorSoundName);
             OnSaveError?.Invoke($"Save failed: {e.Message}");
             return false;
         }
@@ -301,6 +309,7 @@ public class GameSaveManager : MonoBehaviour
             if (!File.Exists(filePath))
             {
                 LogError($"Save file not found: {slotName}");
+                PlaySaveSFX(saveErrorSoundName);
                 OnSaveError?.Invoke($"Save file not found: {slotName}");
                 return false;
             }
@@ -314,6 +323,7 @@ public class GameSaveManager : MonoBehaviour
             if (saveData == null)
             {
                 LogError($"Failed to parse save data: {slotName}");
+                PlaySaveSFX(saveErrorSoundName);
                 OnSaveError?.Invoke($"Corrupted save file: {slotName}");
                 return false;
             }
@@ -325,6 +335,7 @@ public class GameSaveManager : MonoBehaviour
         catch (Exception e)
         {
             LogError($"Failed to load game from slot {slotName}: {e.Message}");
+            PlaySaveSFX(saveErrorSoundName);
             OnSaveError?.Invoke($"Load failed: {e.Message}");
             return false;
         }
@@ -357,6 +368,7 @@ public class GameSaveManager : MonoBehaviour
             currentSaveSlot = slotName;
             LogDebug($"Game loaded from slot: {slotName}");
             ShowSaveNotification($"Game loaded: {slotName}");
+            PlaySaveSFX(loadSuccessSoundName);
 
 
             OnGameLoaded?.Invoke(slotName);
@@ -365,6 +377,7 @@ public class GameSaveManager : MonoBehaviour
         catch (Exception e)
         {
             LogError($"Failed to apply save data: {e.Message}");
+            PlaySaveSFX(saveErrorSoundName);
             OnSaveError?.Invoke($"Failed to apply save data: {e.Message}");
             return false;
         }
@@ -412,6 +425,7 @@ public class GameSaveManager : MonoBehaviour
 
         currentSaveSlot = slotName;
         LogDebug($"Game loaded with scene change: {slotName}");
+        PlaySaveSFX(loadSuccessSoundName);
         OnGameLoaded?.Invoke(slotName);
     }
 
@@ -680,6 +694,14 @@ public class GameSaveManager : MonoBehaviour
         {
             // You can integrate this with your UI system
             Debug.Log($"[Save Notification] {message}");
+        }
+    }
+
+    void PlaySaveSFX(string soundName)
+    {
+        if (AudioSystem.Instance != null && !string.IsNullOrEmpty(soundName))
+        {
+            AudioSystem.Instance.PlaySFXWithCooldown(soundName, 0.25f);
         }
     }
 

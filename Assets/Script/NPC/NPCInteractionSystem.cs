@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using MenakSopal.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -444,7 +445,7 @@ public class NPCInteractionSystem : MonoBehaviour
         //     interactionPrompt.SetActive(false);
 
         // Play dialogue start sound
-        PlayAudioClip(dialogueData.dialogueStartSound ?? bookOpenSound);
+        PlayAudioClip(dialogueData.dialogueStartSound ?? bookOpenSound, "book_open");
 
         // Clear any previous dialogue content before showing UI
         ClearDialogueUI();
@@ -601,7 +602,7 @@ public class NPCInteractionSystem : MonoBehaviour
         if (!isInDialogue || currentDialogue == null || isTyping) return;
 
         // Play page flip sound
-        PlayAudioClip(pageFlipSound);
+        PlayAudioClip(pageFlipSound, "page_flip");
 
         // Handle pending navigation from choice response
         if (hasPendingNavigation)
@@ -713,7 +714,7 @@ public class NPCInteractionSystem : MonoBehaviour
         }
 
         // Play dialogue start sound
-        PlayAudioClip(dialogueData.dialogueStartSound ?? bookOpenSound);
+        PlayAudioClip(dialogueData.dialogueStartSound ?? bookOpenSound, "book_open");
 
         // Clear any previous dialogue content before showing UI
         ClearDialogueUI();
@@ -844,7 +845,7 @@ public class NPCInteractionSystem : MonoBehaviour
         currentDialogueEntry = null;
 
         // Play book close sound
-        PlayAudioClip(bookCloseSound);
+        PlayAudioClip(bookCloseSound, "book_close");
 
         // Adventure book closing animation
         if (enableBookAnimations)
@@ -1016,12 +1017,10 @@ public class NPCInteractionSystem : MonoBehaviour
             }
 
             // Play typewriter sound for certain characters
-            if (currentDialogue != null && currentDialogue.typewriterSound != null)
+            if (text[i] != ' ' && Random.Range(0f, 1f) > 0.7f) // Random typing sounds
             {
-                if (text[i] != ' ' && Random.Range(0f, 1f) > 0.7f) // Random typing sounds
-                {
-                    PlayAudioClip(currentDialogue.typewriterSound);
-                }
+                AudioClip typeClip = currentDialogue != null ? currentDialogue.typewriterSound : null;
+                PlayAudioClip(typeClip, "dialogue_type", useCooldown: true, cooldown: 0.045f);
             }
 
             yield return new WaitForSeconds(typewriterSpeed);
@@ -1187,9 +1186,26 @@ public class NPCInteractionSystem : MonoBehaviour
     }
 
 
-    private void PlayAudioClip(AudioClip clip)
+    private void PlayAudioClip(AudioClip clip, string fallbackGroupName = null, bool useCooldown = false, float cooldown = 0.05f)
     {
-        if (audioSource != null && clip != null)
+        if (AudioSystem.Instance != null)
+        {
+            if (clip != null)
+            {
+                if (useCooldown)
+                    AudioSystem.Instance.PlaySFXWithCooldown(clip, cooldown);
+                else
+                    AudioSystem.Instance.PlaySFX(clip);
+            }
+            else if (!string.IsNullOrEmpty(fallbackGroupName))
+            {
+                if (useCooldown)
+                    AudioSystem.Instance.PlaySFXWithCooldown(fallbackGroupName, cooldown);
+                else
+                    AudioSystem.Instance.PlaySFX(fallbackGroupName);
+            }
+        }
+        else if (audioSource != null && clip != null)
         {
             audioSource.PlayOneShot(clip);
         }
@@ -1289,7 +1305,7 @@ public class NPCInteractionSystem : MonoBehaviour
         hoverEntry.eventID = UnityEngine.EventSystems.EventTriggerType.PointerEnter;
         hoverEntry.callback.AddListener((data) =>
         {
-            PlayAudioClip(choiceHoverSound);
+            PlayAudioClip(choiceHoverSound, "ui_hover", useCooldown: true, cooldown: 0.05f);
         });
         eventTrigger.triggers.Add(hoverEntry);
 
@@ -1303,7 +1319,8 @@ public class NPCInteractionSystem : MonoBehaviour
 
         // Play selection sound
         AudioClip soundToPlay = choice.isImportantChoice ? importantChoiceSound : choiceSelectSound;
-        PlayAudioClip(soundToPlay);
+        string fallbackSound = choice.isImportantChoice ? "choice_important" : "choice_select";
+        PlayAudioClip(soundToPlay, fallbackSound);
 
         // Clear choice buttons
         ClearChoiceButtons();

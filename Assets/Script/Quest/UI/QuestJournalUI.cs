@@ -1,3 +1,4 @@
+using MenakSopal.Audio;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -247,7 +248,7 @@ public class QuestJournalUI : MonoBehaviour
         isJournalOpen = true;
 
         // Play open sound
-        PlayAudioClip(bookOpenSound);
+        PlayAudioClip(bookOpenSound, "book_open");
 
         // Show journal with animation
         if (enableBookAnimations)
@@ -278,7 +279,7 @@ public class QuestJournalUI : MonoBehaviour
         isJournalOpen = false;
 
         // Play close sound
-        PlayAudioClip(bookCloseSound);
+        PlayAudioClip(bookCloseSound, "book_close");
 
         // Hide journal with animation
         if (enableBookAnimations)
@@ -377,8 +378,11 @@ public class QuestJournalUI : MonoBehaviour
         // Update tab button colors
         UpdateTabButtons();
 
-        // Play page flip sound
-        PlayAudioClip(pageFlipSound);
+        // Play page flip sound (skip initial silent setup before journal is opened)
+        if (isJournalOpen)
+        {
+            PlayAudioClip(pageFlipSound, "page_flip");
+        }
 
         // Refresh quest list for new tab
         RefreshQuestList();
@@ -514,6 +518,7 @@ public class QuestJournalUI : MonoBehaviour
     public void SelectQuest(QuestData quest)
     {
         selectedQuest = quest;
+        PlayAudioClip(null, "click");
         DisplayQuestDetails(quest);
         OnQuestSelected?.Invoke(quest);
     }
@@ -617,8 +622,11 @@ public class QuestJournalUI : MonoBehaviour
 
     private void OnQuestCompleted(QuestData quest)
     {
-        // Play completion sound
-        PlayAudioClip(questCompleteSound);
+        // QuestManager owns the default "questDone" SFX; only play here if an explicit override clip is assigned
+        if (questCompleteSound != null)
+        {
+            PlayAudioClip(questCompleteSound);
+        }
 
         if (isJournalOpen)
         {
@@ -666,9 +674,20 @@ public class QuestJournalUI : MonoBehaviour
 
     #endregion
 
-    private void PlayAudioClip(AudioClip clip)
+    private void PlayAudioClip(AudioClip clip, string fallbackGroupName = null)
     {
-        if (audioSource != null && clip != null)
+        if (AudioSystem.Instance != null)
+        {
+            if (clip != null)
+            {
+                AudioSystem.Instance.PlaySFX(clip);
+            }
+            else if (!string.IsNullOrEmpty(fallbackGroupName))
+            {
+                AudioSystem.Instance.PlaySFX(fallbackGroupName);
+            }
+        }
+        else if (audioSource != null && clip != null)
         {
             audioSource.PlayOneShot(clip);
         }

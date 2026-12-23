@@ -81,7 +81,7 @@ namespace MenakSopal.Cutscenes
         [Tooltip("Target ID (NPC ID, location name, quest ID, etc.)")]
         public string targetID;
 
-        [Tooltip("Secondary target (e.g., objective ID for quest)")]
+        [Tooltip("Secondary target (e.g., objective ID, destination for MoveNPCTo, or face target for ShowDialogue/FaceNPCTowards)")]
         public string secondaryTargetID;
 
         [Header("Text Content")]
