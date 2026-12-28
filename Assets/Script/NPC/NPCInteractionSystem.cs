@@ -83,6 +83,7 @@ public class NPCInteractionSystem : MonoBehaviour
     private GameObject playerGO;
     private List<string> gameFlags = new List<string>(); // Simple flag system
     private Sprite originalNPCBubble; // Store original bubble to restore later
+    private NPC fightHiddenBubbleNPC; // Track NPC whose bubble was hidden during fight mode
     private Coroutine typingCoroutine;
     private Coroutine bookAnimationCoroutine; // Track opening/closing animation
     private DayNightCycle dayNightCycle;
@@ -250,6 +251,38 @@ public class NPCInteractionSystem : MonoBehaviour
         // Don't check for nearby NPCs if we are in dialogue OR currently playing the book animation (opening or closing)
         if (!isInDialogue && bookAnimationCoroutine == null)
         {
+            bool isBlockedByPauseOrCutscene = Time.timeScale <= 0f ||
+                (MenakSopal.UI.PauseMenuManager.Instance != null && MenakSopal.UI.PauseMenuManager.Instance.IsPaused) ||
+                (MenakSopal.Cutscenes.CutsceneController.Instance != null && MenakSopal.Cutscenes.CutsceneController.Instance.IsPlaying);
+            bool isInFightMode = FlagManager.HasGameFlag("can_attack");
+
+            if (isInFightMode)
+            {
+                if (currentNPC != null)
+                {
+                    if (fightHiddenBubbleNPC != null && fightHiddenBubbleNPC != currentNPC)
+                    {
+                        fightHiddenBubbleNPC.UpdateBubbleForCurrentState();
+                    }
+                    fightHiddenBubbleNPC = currentNPC;
+                    currentNPC.HideStatusBubble();
+                    currentNPC = null;
+                    UpdateInteractionPrompt();
+                }
+                return;
+            }
+
+            if (fightHiddenBubbleNPC != null)
+            {
+                fightHiddenBubbleNPC.UpdateBubbleForCurrentState();
+                fightHiddenBubbleNPC = null;
+            }
+
+            if (isBlockedByPauseOrCutscene)
+            {
+                return;
+            }
+
             CheckForNearbyNPCs();
 
             // Add detailed input debugging
@@ -837,6 +870,7 @@ public class NPCInteractionSystem : MonoBehaviour
 
         queuedFlagsToAdd.Clear();
         queuedUsedDialogueEntries.Clear();
+        fightHiddenBubbleNPC = null;
         currentNPC = null;
         currentDialogue = null;
     }

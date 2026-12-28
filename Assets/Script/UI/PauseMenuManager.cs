@@ -12,6 +12,7 @@ namespace MenakSopal.UI
     public class PauseMenuManager : MonoBehaviour
     {
         public static PauseMenuManager Instance { get; private set; }
+        public static event System.Action<bool> OnPauseStateChanged;
 
         [Header("UI Panels")]
         [Tooltip("The main pause menu panel containing Resume, Settings, Exit, etc.")]
@@ -123,6 +124,7 @@ namespace MenakSopal.UI
             }
 
             Debug.Log("[PauseMenuManager] Game Paused");
+            OnPauseStateChanged?.Invoke(true);
         }
 
         /// <summary>
@@ -160,6 +162,7 @@ namespace MenakSopal.UI
             }
 
             Debug.Log("[PauseMenuManager] Game Resumed");
+            OnPauseStateChanged?.Invoke(false);
         }
 
         /// <summary>
@@ -210,6 +213,12 @@ namespace MenakSopal.UI
 
             Time.timeScale = 1f;
 
+            if (IsPaused)
+            {
+                IsPaused = false;
+                OnPauseStateChanged?.Invoke(false);
+            }
+
             if (manageCursor)
             {
                 Cursor.lockState = CursorLockMode.None;
@@ -257,6 +266,11 @@ namespace MenakSopal.UI
         {
             if (Instance == this)
             {
+                if (IsPaused)
+                {
+                    IsPaused = false;
+                    OnPauseStateChanged?.Invoke(false);
+                }
                 if (AudioSystem.Instance != null)
                 {
                     AudioSystem.Instance.ClearMusicDuckState("pause");

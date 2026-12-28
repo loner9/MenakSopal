@@ -41825,7 +41825,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 72, y: 72}
+  m_SizeDelta: {x: 108, y: 108}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &705258243
 MonoBehaviour:
@@ -60491,7 +60491,7 @@ RectTransform:
   m_Father: {fileID: 1559990729}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0.49, y: 0.51}
+  m_AnchorMax: {x: 0.42, y: 0.52}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
@@ -60516,7 +60516,7 @@ MonoBehaviour:
   swipeOverOthersMode: 2
   swipeOffMode: 2
   swipeOverTargetList: []
-  shape: 2
+  shape: 0
   disablingConditions:
     mobileModeRelation: 0
     disableWhenTouchScreenInactive: 1
@@ -71337,8 +71337,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -99.45898, y: 99.45898}
-  m_SizeDelta: {x: 162.03621, y: 162.03621}
+  m_AnchoredPosition: {x: -104, y: 93.3}
+  m_SizeDelta: {x: 120.6523, y: 120.6523}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1536645763
 MonoBehaviour:
@@ -71366,9 +71366,7 @@ MonoBehaviour:
     mobileModeRelation: 0
     disableWhenTouchScreenInactive: 1
     disableWhenCursorIsUnlocked: 0
-    switchList:
-    - name: 
-      disableWhenSwitchIsOff: 0
+    switchList: []
   fadeOutWhenReleased: 1
   startFadedOut: 1
   fadeOutTargetAlpha: 0
@@ -71398,7 +71396,7 @@ MonoBehaviour:
   pressBinding:
     enabled: 1
     axisList: []
-    keyList: 30010000
+    keyList: 65000000
   toggleOnlyBinding:
     enabled: 0
     axisList: []
@@ -81172,9 +81170,9 @@ MonoBehaviour:
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
-  m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0.5
+  m_ReferenceResolution: {x: 800, y: 480}
+  m_ScreenMatchMode: 1
+  m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -81202,7 +81200,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 100
+  m_SortingOrder: 0
   m_TargetDisplay: 0
 --- !u!1001 &1766824095
 PrefabInstance:

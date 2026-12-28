@@ -2,6 +2,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using MenakSopal.Audio;
+using MenakSopal.Cutscenes;
+using MenakSopal.UI;
 
 public class PlayerAttack : MonoBehaviour
 {
@@ -61,7 +63,25 @@ public class PlayerAttack : MonoBehaviour
 
     private void HandleAttackInput()
     {
-        if (player.Stats.health <= 0) return;
+        if (player == null || player.Stats == null || player.Stats.health <= 0)
+        {
+            isAttacking = false;
+            if (attackBox != null && attackBox.activeSelf)
+            {
+                DisableAttackBox();
+            }
+            return;
+        }
+
+        if (Time.timeScale <= 0f ||
+            (PauseMenuManager.Instance != null && PauseMenuManager.Instance.IsPaused) ||
+            (CutsceneController.Instance != null && CutsceneController.Instance.IsPlaying) ||
+            (NPCInteractionSystem.Instance != null && NPCInteractionSystem.Instance.IsDialogueOpenOrAnimating) ||
+            (MonologueSystem.Instance != null && MonologueSystem.Instance.IsInMonologue))
+        {
+            return;
+        }
+
         // if (!CanAttack()) return;
         if (!FlagManager.HasGameFlag("can_attack")) return;
 
@@ -160,7 +180,8 @@ public class PlayerAttack : MonoBehaviour
 
     private void CreateAttackBox()
     {
-        attackBox = new GameObject("PlayerAttackBox");
+        attackBox = new GameObject("PlayerDamageBox");
+        attackBox.tag = "Player";
         attackBox.transform.SetParent(transform);
 
         // Set initial position based on facing direction
