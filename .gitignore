@@ -87,3 +87,5 @@ graphify-out/
 .agents/
 Assets/Plugins/
 CutsceneScreenshots/
+.utmp
+Assets/Tests/
