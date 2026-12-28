@@ -373,6 +373,10 @@ public class MonologueSystem : MonoBehaviour
 
         currentMonologue = monologue;
         isInMonologue = true;
+        if (AudioSystem.Instance != null)
+        {
+            AudioSystem.Instance.SetMusicDuckState("monologue", 0.60f);
+        }
 
         // Clear any previously queued flags and objectives
         queuedFlagsToAdd.Clear();
@@ -627,6 +631,26 @@ public class MonologueSystem : MonoBehaviour
 
         isInMonologue = false;
         currentMonologue = null;
+        if (AudioSystem.Instance != null)
+        {
+            AudioSystem.Instance.ClearMusicDuckState("monologue");
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (Instance == this && AudioSystem.Instance != null)
+        {
+            AudioSystem.Instance.ClearMusicDuckState("monologue");
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this && AudioSystem.Instance != null)
+        {
+            AudioSystem.Instance.ClearMusicDuckState("monologue");
+        }
     }
 
 

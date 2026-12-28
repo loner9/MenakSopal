@@ -117,6 +117,10 @@ namespace MenakSopal.UI
             {
                 AudioSystem.Instance.PlaySFX(pauseSoundName);
             }
+            if (AudioSystem.Instance != null)
+            {
+                AudioSystem.Instance.SetMusicDuckState("pause", 0.35f);
+            }
 
             Debug.Log("[PauseMenuManager] Game Paused");
         }
@@ -149,6 +153,10 @@ namespace MenakSopal.UI
             if (isInitialized && AudioSystem.Instance != null && !string.IsNullOrEmpty(resumeSoundName))
             {
                 AudioSystem.Instance.PlaySFX(resumeSoundName);
+            }
+            if (AudioSystem.Instance != null)
+            {
+                AudioSystem.Instance.ClearMusicDuckState("pause");
             }
 
             Debug.Log("[PauseMenuManager] Game Resumed");
@@ -191,9 +199,13 @@ namespace MenakSopal.UI
         /// </summary>
         public void GoToMainMenu()
         {
-            if (AudioSystem.Instance != null && !string.IsNullOrEmpty(confirmSoundName))
+            if (AudioSystem.Instance != null)
             {
-                AudioSystem.Instance.PlaySFX(confirmSoundName);
+                AudioSystem.Instance.ClearMusicDuckState("pause");
+                if (!string.IsNullOrEmpty(confirmSoundName))
+                {
+                    AudioSystem.Instance.PlaySFX(confirmSoundName);
+                }
             }
 
             Time.timeScale = 1f;
@@ -221,12 +233,36 @@ namespace MenakSopal.UI
         /// </summary>
         public void ExitGame()
         {
+            if (AudioSystem.Instance != null)
+            {
+                AudioSystem.Instance.ClearMusicDuckState("pause");
+            }
             Time.timeScale = 1f;
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
             Application.Quit();
 #endif
+        }
+
+        private void OnDisable()
+        {
+            if (Instance == this && AudioSystem.Instance != null)
+            {
+                AudioSystem.Instance.ClearMusicDuckState("pause");
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                if (AudioSystem.Instance != null)
+                {
+                    AudioSystem.Instance.ClearMusicDuckState("pause");
+                }
+                Instance = null;
+            }
         }
     }
 }

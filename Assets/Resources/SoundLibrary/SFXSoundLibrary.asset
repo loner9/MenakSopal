@@ -17,350 +17,491 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: ed78c5926fc4ef0d9e19a6d59faef327, type: 3}
     - {fileID: 8300000, guid: a75682feac8e446b97122836cbef0891, type: 3}
-    volume: 0.65
+    volume: 0.72
     pitch: 1
     volumeVariance: 0.04
     pitchVariance: 0.04
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: confirm
     clips:
     - {fileID: 8300000, guid: 07077bd109da88457917ebbb28046a91, type: 3}
-    volume: 0.7
+    volume: 0.78
     pitch: 1
     volumeVariance: 0.02
     pitchVariance: 0.02
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: cancel
     clips:
     - {fileID: 8300000, guid: 95f5f388d34c827abe06492d727180a2, type: 3}
-    volume: 0.65
+    volume: 0.72
     pitch: 1
     volumeVariance: 0.02
     pitchVariance: 0.02
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: ui_hover
     clips:
     - {fileID: 8300000, guid: 9b446399c8cd2190d1fade3d55ce27e2, type: 3}
-    volume: 0.35
+    volume: 0.42
     pitch: 1
     volumeVariance: 0.03
     pitchVariance: 0.03
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: ui_pause
     clips:
     - {fileID: 8300000, guid: 307461dbca75cadf5787ae1dab0cc535, type: 3}
-    volume: 0.6
+    volume: 0.7
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.02
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: ui_resume
     clips:
     - {fileID: 8300000, guid: c9d574f32cec4d8edcb9393dcf062e55, type: 3}
-    volume: 0.6
+    volume: 0.7
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.02
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: ui_error
     clips:
     - {fileID: 8300000, guid: fc75f45b6741bef0d72d571c65576d65, type: 3}
-    volume: 0.65
+    volume: 0.76
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.02
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: book_open
     clips:
     - {fileID: 8300000, guid: 68d75c5b9aca712c368e2ed04fdd0703, type: 3}
-    volume: 0.65
+    volume: 0.74
     pitch: 1
     volumeVariance: 0.03
     pitchVariance: 0.03
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: book_close
     clips:
     - {fileID: 8300000, guid: dc2a26b479b93bb201da13717dcb63f3, type: 3}
-    volume: 0.65
+    volume: 0.74
     pitch: 1
     volumeVariance: 0.03
     pitchVariance: 0.03
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: page_flip
     clips:
     - {fileID: 8300000, guid: 8b5c38c5b671717da470404aa50322a0, type: 3}
     - {fileID: 8300000, guid: 7c048db2897c1da5b9881c6b46011a6f, type: 3}
-    volume: 0.55
+    volume: 0.65
     pitch: 1
     volumeVariance: 0.05
     pitchVariance: 0.05
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: dialogue_type
     clips:
     - {fileID: 8300000, guid: d5158b7c5cd117d87d517fd31e8b3374, type: 3}
     - {fileID: 8300000, guid: e454b3198cf5c45c2eebec6d317e2a9f, type: 3}
     - {fileID: 8300000, guid: 6f55aaa36db4f5bbf791cc56aff9ab5c, type: 3}
-    volume: 0.28
+    volume: 0.36
     pitch: 1
     volumeVariance: 0.04
     pitchVariance: 0.06
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: monologue_start
     clips:
     - {fileID: 8300000, guid: 3a902995509ae92154417f295d1d4478, type: 3}
-    volume: 0.5
+    volume: 0.64
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.02
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: monologue_type
     clips:
     - {fileID: 8300000, guid: c7bb605efd1aee0e6659c8f774183253, type: 3}
     - {fileID: 8300000, guid: fdc62fcfb23b018411e876efa39a8bbc, type: 3}
-    volume: 0.22
+    volume: 0.32
     pitch: 0.92
     volumeVariance: 0.03
     pitchVariance: 0.05
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: choice_select
     clips:
     - {fileID: 8300000, guid: a6f9adee3a2636ffbd0e75bef41ef371, type: 3}
-    volume: 0.62
+    volume: 0.72
     pitch: 1
     volumeVariance: 0.02
     pitchVariance: 0.03
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: choice_important
     clips:
     - {fileID: 8300000, guid: b715380b0d41aab3a69e2ad6f38e42d4, type: 3}
-    volume: 0.72
-    pitch: 1
-    volumeVariance: 0
-    pitchVariance: 0.01
-  - groupName: dialogue_trigger
-    clips:
-    - {fileID: 8300000, guid: 39aee0c3a85330b5ca63ba8ec061e15f, type: 3}
-    volume: 0.55
-    pitch: 1
-    volumeVariance: 0
-    pitchVariance: 0.02
-  - groupName: questStarted
-    clips:
-    - {fileID: 8300000, guid: 9d20cfce9decfa504fb38b57c54e44e6, type: 3}
-    volume: 0.78
-    pitch: 1
-    volumeVariance: 0
-    pitchVariance: 0.01
-  - groupName: questDone
-    clips:
-    - {fileID: 8300000, guid: 4d729814b5cc483cbbcdff33070c405a, type: 3}
     volume: 0.85
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.01
+    duckMusic: 1
+    duckVolumeMultiplier: 0.55
+    duckHoldDuration: 0
+  - groupName: dialogue_trigger
+    clips:
+    - {fileID: 8300000, guid: 39aee0c3a85330b5ca63ba8ec061e15f, type: 3}
+    volume: 0.68
+    pitch: 1
+    volumeVariance: 0
+    pitchVariance: 0.02
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
+  - groupName: questStarted
+    clips:
+    - {fileID: 8300000, guid: 9d20cfce9decfa504fb38b57c54e44e6, type: 3}
+    volume: 0.9
+    pitch: 1
+    volumeVariance: 0
+    pitchVariance: 0.01
+    duckMusic: 1
+    duckVolumeMultiplier: 0.45
+    duckHoldDuration: 0
+  - groupName: questDone
+    clips:
+    - {fileID: 8300000, guid: 4d729814b5cc483cbbcdff33070c405a, type: 3}
+    volume: 0.95
+    pitch: 1
+    volumeVariance: 0
+    pitchVariance: 0.01
+    duckMusic: 1
+    duckVolumeMultiplier: 0.35
+    duckHoldDuration: 0
   - groupName: quest_failed
     clips:
     - {fileID: 8300000, guid: c5eee455a5025f8cea03437ced759ff9, type: 3}
-    volume: 0.7
+    volume: 0.85
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.01
+    duckMusic: 1
+    duckVolumeMultiplier: 0.35
+    duckHoldDuration: 0
   - groupName: objectiveStarted
     clips:
     - {fileID: 8300000, guid: 4d18918acc683cd346eb27db84ddc79c, type: 3}
-    volume: 0.65
+    volume: 0.75
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.02
+    duckMusic: 1
+    duckVolumeMultiplier: 0.65
+    duckHoldDuration: 0
   - groupName: objectiveDone
     clips:
     - {fileID: 8300000, guid: 4f5ebc532becb0c059122e5f0437c8cf, type: 3}
-    volume: 0.72
+    volume: 0.82
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.02
+    duckMusic: 1
+    duckVolumeMultiplier: 0.55
+    duckHoldDuration: 0
   - groupName: save_success
     clips:
     - {fileID: 8300000, guid: 2bcdefafd7c9fe872c459c35d56439d2, type: 3}
-    volume: 0.65
+    volume: 0.75
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.01
+    duckMusic: 1
+    duckVolumeMultiplier: 0.65
+    duckHoldDuration: 0
   - groupName: load_success
     clips:
     - {fileID: 8300000, guid: 6505f4124ea694f39603e808f3066044, type: 3}
-    volume: 0.65
+    volume: 0.75
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.01
+    duckMusic: 1
+    duckVolumeMultiplier: 0.65
+    duckHoldDuration: 0
   - groupName: save_delete
     clips:
     - {fileID: 8300000, guid: 64ae395b8b14583b62a378b7499a32c0, type: 3}
+    volume: 0.7
+    pitch: 1
+    volumeVariance: 0
+    pitchVariance: 0.02
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
+  - groupName: scene_transition
+    clips:
+    - {fileID: 8300000, guid: 5f103de243b6b4fe558622ca8d22cc2e, type: 3}
+    volume: 0.68
+    pitch: 1
+    volumeVariance: 0
+    pitchVariance: 0.02
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
+  - groupName: flag_set
+    clips:
+    - {fileID: 8300000, guid: 849bc66402e38197737f3be9acf7433b, type: 3}
     volume: 0.6
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.02
-  - groupName: scene_transition
-    clips:
-    - {fileID: 8300000, guid: 5f103de243b6b4fe558622ca8d22cc2e, type: 3}
-    volume: 0.55
-    pitch: 1
-    volumeVariance: 0
-    pitchVariance: 0.02
-  - groupName: flag_set
-    clips:
-    - {fileID: 8300000, guid: 849bc66402e38197737f3be9acf7433b, type: 3}
-    volume: 0.48
-    pitch: 1
-    volumeVariance: 0
-    pitchVariance: 0.02
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: footstep_walk
     clips:
     - {fileID: 8300000, guid: 1e62e06e8b9686b692e891b985e0449b, type: 3}
     - {fileID: 8300000, guid: ef7c46e5f6d64ccc94935739d4980b45, type: 3}
     - {fileID: 8300000, guid: 344a65a02de6c481976cf01b08fe3806, type: 3}
-    volume: 0.34
+    volume: 0.44
     pitch: 1
     volumeVariance: 0.06
     pitchVariance: 0.08
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: footstep_run
     clips:
     - {fileID: 8300000, guid: 90280cf05779327112d9d4fd016b6e99, type: 3}
     - {fileID: 8300000, guid: ff3db71d63c7212823cb329834899a97, type: 3}
     - {fileID: 8300000, guid: add5d0e5c093f7cc525f6ddcb2eb3853, type: 3}
-    volume: 0.44
+    volume: 0.52
     pitch: 1.05
     volumeVariance: 0.06
     pitchVariance: 0.08
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: footstep_stone
     clips:
     - {fileID: 8300000, guid: 41ea142e7ca67f4578f4c414982ba1c9, type: 3}
     - {fileID: 8300000, guid: 5ad77b7a1cbc7ea33e6daeab21ac6e39, type: 3}
-    volume: 0.38
+    volume: 0.46
     pitch: 1
     volumeVariance: 0.05
     pitchVariance: 0.07
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: stamina_winded
     clips:
     - {fileID: 8300000, guid: dc3ca99f93e654d2022e2c1ee986e88d, type: 3}
-    volume: 0.5
+    volume: 0.62
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.03
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: attack
     clips:
     - {fileID: 8300000, guid: 1d112926c1e1624f4b3b771c3557f2db, type: 3}
     - {fileID: 8300000, guid: e6fd837bcb5594accce78dbfb733f8f8, type: 3}
     - {fileID: 8300000, guid: b3b7fa5e213d03b4f89553ba5ab65f3e, type: 3}
-    volume: 0.72
+    volume: 0.78
     pitch: 1
     volumeVariance: 0.05
     pitchVariance: 0.06
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: attack_hit
     clips:
     - {fileID: 8300000, guid: 3be5ff97de36277d40159458a8d63f53, type: 3}
     - {fileID: 8300000, guid: 317fa19459d115c64e259c4cc97255f7, type: 3}
     - {fileID: 8300000, guid: 01bc941d2a04a304cb623613080659ea, type: 3}
-    volume: 0.7
+    volume: 0.76
     pitch: 1
     volumeVariance: 0.05
     pitchVariance: 0.07
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: hurt
     clips:
     - {fileID: 8300000, guid: dc7cdf37221efa004595829564bdd01c, type: 3}
     - {fileID: 8300000, guid: 34c8a27bc41c94d9307a83fb16127b65, type: 3}
-    volume: 0.76
+    volume: 0.8
     pitch: 1
     volumeVariance: 0.04
     pitchVariance: 0.05
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
   - groupName: player_death
     clips:
     - {fileID: 8300000, guid: ee2d9fc0f1124ceab839e54fa0f61691, type: 3}
-    volume: 0.8
+    volume: 0.95
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0
+    duckMusic: 1
+    duckVolumeMultiplier: 0.25
+    duckHoldDuration: 0
   - groupName: player_revive
     clips:
     - {fileID: 8300000, guid: 0fcb9313d09da5203604177cc5884ddf, type: 3}
-    volume: 0.72
-    pitch: 1
-    volumeVariance: 0
-    pitchVariance: 0.01
-  - groupName: monster_attack
-    clips:
-    - {fileID: 8300000, guid: 50d785d7ce1117717659c0f202807d74, type: 3}
-    - {fileID: 8300000, guid: ff0e8ea8f9cfba78d3109aa1eeaab633, type: 3}
-    volume: 0.7
-    pitch: 0.9
-    volumeVariance: 0.05
-    pitchVariance: 0.07
-  - groupName: enemy_aggro
-    clips:
-    - {fileID: 8300000, guid: 58dd12a549183d5c1da72c1aeb6874c2, type: 3}
-    volume: 0.62
-    pitch: 1
-    volumeVariance: 0
-    pitchVariance: 0.06
-  - groupName: enemy_death
-    clips:
-    - {fileID: 8300000, guid: 57f4f7c42c310377ed8937521f630629, type: 3}
-    - {fileID: 8300000, guid: 36c33e759780109b3fdd371a29a125b4, type: 3}
-    volume: 0.72
-    pitch: 1
-    volumeVariance: 0.05
-    pitchVariance: 0.07
-  - groupName: enemy_footstep
-    clips:
-    - {fileID: 8300000, guid: 6beb2be1745f7f40c91effb235314c46, type: 3}
-    - {fileID: 8300000, guid: 05bb031590f97f9c7adee6b6d5705feb, type: 3}
-    volume: 0.35
-    pitch: 0.95
-    volumeVariance: 0.05
-    pitchVariance: 0.08
-  - groupName: projectile_shoot
-    clips:
-    - {fileID: 8300000, guid: ab517a0d96cfe31b0dcff7b81447d20e, type: 3}
-    - {fileID: 8300000, guid: dca5c078e511ec7089f4f70d8e256818, type: 3}
-    volume: 0.62
-    pitch: 1
-    volumeVariance: 0.04
-    pitchVariance: 0.06
-  - groupName: projectile_hit
-    clips:
-    - {fileID: 8300000, guid: 535e1963a256485629db7072f0530563, type: 3}
-    - {fileID: 8300000, guid: c0b44f8c3754e815998bb0f1be4a41be, type: 3}
-    volume: 0.58
-    pitch: 1
-    volumeVariance: 0.05
-    pitchVariance: 0.07
-  - groupName: chase_start
-    clips:
-    - {fileID: 8300000, guid: f2e96beccb2ee7b0a9e77e5da3030675, type: 3}
-    volume: 0.78
-    pitch: 1
-    volumeVariance: 0
-    pitchVariance: 0.01
-  - groupName: chase_lane_switch
-    clips:
-    - {fileID: 8300000, guid: 56af539922a2ff0c760afa502eb3f4bf, type: 3}
-    - {fileID: 8300000, guid: 43fb996b50a34edb9222cc56128801fe, type: 3}
-    volume: 0.55
-    pitch: 1
-    volumeVariance: 0.04
-    pitchVariance: 0.06
-  - groupName: chase_obstacle_hit
-    clips:
-    - {fileID: 8300000, guid: c598cf3e13bd750460d5e37de22d0da0, type: 3}
-    - {fileID: 8300000, guid: 9ef6715121f0670c41d729dae054fdce, type: 3}
-    volume: 0.76
-    pitch: 1
-    volumeVariance: 0.04
-    pitchVariance: 0.06
-  - groupName: chase_boost
-    clips:
-    - {fileID: 8300000, guid: 7719ac5f580579eaae1c82b8bde533cc, type: 3}
-    volume: 0.62
-    pitch: 1
-    volumeVariance: 0
-    pitchVariance: 0.03
-  - groupName: chase_finish
-    clips:
-    - {fileID: 8300000, guid: 863ddcd6bfc10d0aeb801fff850904cf, type: 3}
     volume: 0.85
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.01
-  - groupName: chase_caught
+    duckMusic: 1
+    duckVolumeMultiplier: 0.45
+    duckHoldDuration: 0
+  - groupName: monster_attack
     clips:
-    - {fileID: 8300000, guid: 62c4c9cf8fe27f8610ea9ba753b31426, type: 3}
-    volume: 0.82
+    - {fileID: 8300000, guid: 50d785d7ce1117717659c0f202807d74, type: 3}
+    - {fileID: 8300000, guid: ff0e8ea8f9cfba78d3109aa1eeaab633, type: 3}
+    volume: 0.72
+    pitch: 0.9
+    volumeVariance: 0.05
+    pitchVariance: 0.07
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
+  - groupName: enemy_aggro
+    clips:
+    - {fileID: 8300000, guid: 58dd12a549183d5c1da72c1aeb6874c2, type: 3}
+    volume: 0.7
+    pitch: 1
+    volumeVariance: 0
+    pitchVariance: 0.06
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
+  - groupName: enemy_death
+    clips:
+    - {fileID: 8300000, guid: 57f4f7c42c310377ed8937521f630629, type: 3}
+    - {fileID: 8300000, guid: 36c33e759780109b3fdd371a29a125b4, type: 3}
+    volume: 0.76
+    pitch: 1
+    volumeVariance: 0.05
+    pitchVariance: 0.07
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
+  - groupName: enemy_footstep
+    clips:
+    - {fileID: 8300000, guid: 6beb2be1745f7f40c91effb235314c46, type: 3}
+    - {fileID: 8300000, guid: 05bb031590f97f9c7adee6b6d5705feb, type: 3}
+    volume: 0.42
+    pitch: 0.95
+    volumeVariance: 0.05
+    pitchVariance: 0.08
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
+  - groupName: projectile_shoot
+    clips:
+    - {fileID: 8300000, guid: ab517a0d96cfe31b0dcff7b81447d20e, type: 3}
+    - {fileID: 8300000, guid: dca5c078e511ec7089f4f70d8e256818, type: 3}
+    volume: 0.68
+    pitch: 1
+    volumeVariance: 0.04
+    pitchVariance: 0.06
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
+  - groupName: projectile_hit
+    clips:
+    - {fileID: 8300000, guid: 535e1963a256485629db7072f0530563, type: 3}
+    - {fileID: 8300000, guid: c0b44f8c3754e815998bb0f1be4a41be, type: 3}
+    volume: 0.66
+    pitch: 1
+    volumeVariance: 0.05
+    pitchVariance: 0.07
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
+  - groupName: chase_start
+    clips:
+    - {fileID: 8300000, guid: f2e96beccb2ee7b0a9e77e5da3030675, type: 3}
+    volume: 0.88
     pitch: 1
     volumeVariance: 0
     pitchVariance: 0.01
+    duckMusic: 1
+    duckVolumeMultiplier: 0.45
+    duckHoldDuration: 0
+  - groupName: chase_lane_switch
+    clips:
+    - {fileID: 8300000, guid: 56af539922a2ff0c760afa502eb3f4bf, type: 3}
+    - {fileID: 8300000, guid: 43fb996b50a34edb9222cc56128801fe, type: 3}
+    volume: 0.65
+    pitch: 1
+    volumeVariance: 0.04
+    pitchVariance: 0.06
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
+  - groupName: chase_obstacle_hit
+    clips:
+    - {fileID: 8300000, guid: c598cf3e13bd750460d5e37de22d0da0, type: 3}
+    - {fileID: 8300000, guid: 9ef6715121f0670c41d729dae054fdce, type: 3}
+    volume: 0.82
+    pitch: 1
+    volumeVariance: 0.04
+    pitchVariance: 0.06
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
+  - groupName: chase_boost
+    clips:
+    - {fileID: 8300000, guid: 7719ac5f580579eaae1c82b8bde533cc, type: 3}
+    volume: 0.74
+    pitch: 1
+    volumeVariance: 0
+    pitchVariance: 0.03
+    duckMusic: 0
+    duckVolumeMultiplier: 0.5
+    duckHoldDuration: 0
+  - groupName: chase_finish
+    clips:
+    - {fileID: 8300000, guid: 863ddcd6bfc10d0aeb801fff850904cf, type: 3}
+    volume: 0.95
+    pitch: 1
+    volumeVariance: 0
+    pitchVariance: 0.01
+    duckMusic: 1
+    duckVolumeMultiplier: 0.35
+    duckHoldDuration: 0
+  - groupName: chase_caught
+    clips:
+    - {fileID: 8300000, guid: 62c4c9cf8fe27f8610ea9ba753b31426, type: 3}
+    volume: 0.92
+    pitch: 1
+    volumeVariance: 0
+    pitchVariance: 0.01
+    duckMusic: 1
+    duckVolumeMultiplier: 0.25
+    duckHoldDuration: 0

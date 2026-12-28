@@ -19,6 +19,12 @@ namespace MenakSopal.Audio
             [Range(0f, 0.5f)] public float volumeVariance = 0.1f;
             [Range(0f, 0.5f)] public float pitchVariance = 0.1f;
 
+            [Header("BGM Ducking")]
+            public bool duckMusic = false;
+            [Range(0.1f, 1f)] public float duckVolumeMultiplier = 0.5f;
+            [Tooltip("Hold duration in seconds. 0 = auto (max(0.15s, clip.length * 0.70)).")]
+            public float duckHoldDuration = 0f;
+
             public AudioClip GetRandomClip()
             {
                 if (clips == null || clips.Count == 0) return null;

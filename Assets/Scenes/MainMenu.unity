@@ -674,7 +674,7 @@ MonoBehaviour:
   sfxSourcePrefab: {fileID: 4573271551410715725, guid: 6ab1f3e1a39a77e4491f4f5e75fd9756, type: 3}
   initialSfxPoolSize: 10
   defaultMasterVolume: 1
-  defaultMusicVolume: 0.5
+  defaultMusicVolume: 0.6
   defaultSFXVolume: 0.8
   masterVolume: 1
   musicVolume: 1

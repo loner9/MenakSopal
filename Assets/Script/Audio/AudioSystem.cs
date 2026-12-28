@@ -5,6 +5,14 @@ using UnityEngine.Audio;
 
 namespace MenakSopal.Audio
 {
+    [System.Serializable]
+    public class MusicTrackGain
+    {
+        public AudioClip clip;
+        public string trackName;
+        [Range(0.1f, 3f)] public float gain = 1f;
+    }
+
     public class AudioSystem : MonoBehaviour
     {
         public static AudioSystem Instance { get; private set; }
@@ -20,8 +28,15 @@ namespace MenakSopal.Audio
         [Header("Volume Settings")]
         [Tooltip("Default volume used when no saved preference exists (0.0 to 1.0)")]
         [Range(0f, 1f)] public float defaultMasterVolume = 1f;
-        [Range(0f, 1f)] public float defaultMusicVolume = 1f;
+        [Range(0f, 1f)] public float defaultMusicVolume = 0.6f;
         [Range(0f, 1f)] public float defaultSFXVolume = 1f;
+
+        [Header("BGM Mix Synergy & Ducking")]
+        [Tooltip("Global headroom ceiling applied to BGM so SFX stay clearly audible even at 100/100 sliders.")]
+        [Range(0.2f, 1f)] public float musicMixScale = 0.50f;
+        [SerializeField] private float duckFadeDownDuration = 0.08f;
+        [SerializeField] private float duckRecoverDuration = 0.60f;
+        [SerializeField] private List<MusicTrackGain> musicTrackGains = new List<MusicTrackGain>();
 
         [HideInInspector] public float masterVolume = 1f;
         [HideInInspector] public float musicVolume = 1f;
@@ -30,11 +45,27 @@ namespace MenakSopal.Audio
         private List<AudioSource> sfxPool = new List<AudioSource>();
         private Dictionary<string, float> sfxCooldowns = new Dictionary<string, float>();
         private Dictionary<AudioClip, float> clipCooldowns = new Dictionary<AudioClip, float>();
+        private Dictionary<string, float> stateDuckMultipliers = new Dictionary<string, float>();
         private Coroutine musicFadeCoroutine;
+
+        private float currentTrackGain = 1f;
+        private float musicFadeFactor = 1f;
+        private float currentStingerDuck = 1f;
+        private float targetStingerDuck = 1f;
+        private float stingerDuckUntil = -1f;
+        private float currentStateDuck = 1f;
 
         private const string MASTER_VOL_KEY = "Audio_MasterVolume";
         private const string MUSIC_VOL_KEY = "Audio_MusicVolume";
         private const string SFX_VOL_KEY = "Audio_SFXVolume";
+
+        private static readonly (string name, float gain)[] DefaultTrackGains = new[]
+        {
+            ("PagidiSawah_menu_music", 0.85f),
+            ("Peaceful_Town", 0.80f),
+            ("Warrior_Fight-G", 0.75f),
+            ("spiritual", 2.00f),
+        };
 
         private void Awake()
         {
@@ -48,12 +79,50 @@ namespace MenakSopal.Audio
 
             LoadVolumeSettings();
             InitializePool();
+            if (musicSource != null && musicSource.clip != null)
+            {
+                currentTrackGain = ResolveTrackGain(musicSource.clip);
+            }
+            ApplyMusicVolume();
+        }
+
+        private void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+            if (dt <= 0f) return;
+
+            if (stingerDuckUntil >= 0f && Time.unscaledTime >= stingerDuckUntil)
+            {
+                targetStingerDuck = 1f;
+                stingerDuckUntil = -1f;
+            }
+
+            float desiredStateDuck = 1f;
+            foreach (var kvp in stateDuckMultipliers)
+            {
+                if (kvp.Value < desiredStateDuck)
+                {
+                    desiredStateDuck = kvp.Value;
+                }
+            }
+
+            float stingerRate = targetStingerDuck < currentStingerDuck
+                ? 1f / Mathf.Max(0.01f, duckFadeDownDuration)
+                : 1f / Mathf.Max(0.01f, duckRecoverDuration);
+            currentStingerDuck = Mathf.MoveTowards(currentStingerDuck, targetStingerDuck, stingerRate * dt);
+
+            float stateRate = desiredStateDuck < currentStateDuck
+                ? 1f / Mathf.Max(0.01f, duckFadeDownDuration)
+                : 1f / Mathf.Max(0.01f, duckRecoverDuration);
+            currentStateDuck = Mathf.MoveTowards(currentStateDuck, desiredStateDuck, stateRate * dt);
+
+            ApplyMusicVolume();
         }
 
         private void LoadVolumeSettings()
         {
             float fallbackMaster = defaultMasterVolume > 0.001f ? defaultMasterVolume : 1f;
-            float fallbackMusic = defaultMusicVolume > 0.001f ? defaultMusicVolume : 0.5f;
+            float fallbackMusic = defaultMusicVolume > 0.001f ? defaultMusicVolume : 0.60f;
             float fallbackSFX = defaultSFXVolume > 0.001f ? defaultSFXVolume : 0.8f;
 
             masterVolume = PlayerPrefs.GetFloat(MASTER_VOL_KEY, fallbackMaster);
@@ -68,10 +137,10 @@ namespace MenakSopal.Audio
             PlayerPrefs.DeleteKey(SFX_VOL_KEY);
 
             masterVolume = defaultMasterVolume > 0.001f ? defaultMasterVolume : 1f;
-            musicVolume = defaultMusicVolume > 0.001f ? defaultMusicVolume : 0.5f;
+            musicVolume = defaultMusicVolume > 0.001f ? defaultMusicVolume : 0.60f;
             sfxVolume = defaultSFXVolume > 0.001f ? defaultSFXVolume : 0.8f;
 
-            UpdateMusicVolume();
+            ApplyMusicVolume();
         }
 
         public void SetMasterVolume(float volume)
@@ -79,7 +148,7 @@ namespace MenakSopal.Audio
             masterVolume = Mathf.Clamp01(volume);
             PlayerPrefs.SetFloat(MASTER_VOL_KEY, masterVolume);
             PlayerPrefs.Save();
-            UpdateMusicVolume();
+            ApplyMusicVolume();
         }
 
         public void SetMusicVolume(float volume)
@@ -87,7 +156,7 @@ namespace MenakSopal.Audio
             musicVolume = Mathf.Clamp01(volume);
             PlayerPrefs.SetFloat(MUSIC_VOL_KEY, musicVolume);
             PlayerPrefs.Save();
-            UpdateMusicVolume();
+            ApplyMusicVolume();
         }
 
         public void SetSFXVolume(float volume)
@@ -100,11 +169,92 @@ namespace MenakSopal.Audio
         public float GetEffectiveMusicVolume() => musicVolume * masterVolume;
         public float GetEffectiveSFXVolume() => sfxVolume * masterVolume;
 
-        private void UpdateMusicVolume()
+        public float GetTargetMusicVolume()
+        {
+            float duckMult = Mathf.Min(currentStateDuck, currentStingerDuck);
+            return Mathf.Clamp01(musicVolume * masterVolume * musicMixScale * currentTrackGain * duckMult);
+        }
+
+        public void SetMusicDuckState(string key, float multiplier)
+        {
+            if (string.IsNullOrEmpty(key)) return;
+            stateDuckMultipliers[key] = Mathf.Clamp(multiplier, 0.1f, 1f);
+        }
+
+        public void ClearMusicDuckState(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return;
+            stateDuckMultipliers.Remove(key);
+        }
+
+        public void DuckMusicTemporarily(float multiplier, float holdDuration)
+        {
+            float clampedMult = Mathf.Clamp(multiplier, 0.1f, 1f);
+            float hold = Mathf.Max(0.15f, holdDuration);
+            float newUntil = Time.unscaledTime + hold;
+
+            if (stingerDuckUntil >= 0f && Time.unscaledTime < stingerDuckUntil)
+            {
+                targetStingerDuck = Mathf.Min(targetStingerDuck, clampedMult);
+                stingerDuckUntil = Mathf.Max(stingerDuckUntil, newUntil);
+            }
+            else
+            {
+                targetStingerDuck = clampedMult;
+                stingerDuckUntil = newUntil;
+            }
+        }
+
+        private float ResolveTrackGain(AudioClip clip)
+        {
+            if (clip == null) return 1f;
+
+            if (musicTrackGains != null)
+            {
+                for (int i = 0; i < musicTrackGains.Count; i++)
+                {
+                    var entry = musicTrackGains[i];
+                    if (entry != null && entry.clip == clip)
+                        return Mathf.Clamp(entry.gain, 0.1f, 3f);
+                }
+
+                string clipName = clip.name;
+                if (!string.IsNullOrEmpty(clipName))
+                {
+                    for (int i = 0; i < musicTrackGains.Count; i++)
+                    {
+                        var entry = musicTrackGains[i];
+                        if (entry != null && !string.IsNullOrEmpty(entry.trackName) &&
+                            (string.Equals(clipName, entry.trackName, System.StringComparison.OrdinalIgnoreCase) ||
+                             clipName.IndexOf(entry.trackName, System.StringComparison.OrdinalIgnoreCase) >= 0))
+                        {
+                            return Mathf.Clamp(entry.gain, 0.1f, 3f);
+                        }
+                    }
+                }
+            }
+
+            if (!string.IsNullOrEmpty(clip.name))
+            {
+                for (int i = 0; i < DefaultTrackGains.Length; i++)
+                {
+                    var def = DefaultTrackGains[i];
+                    if (string.Equals(clip.name, def.name, System.StringComparison.OrdinalIgnoreCase) ||
+                        clip.name.IndexOf(def.name, System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        return def.gain;
+                    }
+                }
+            }
+
+            return 1f;
+        }
+
+        private void ApplyMusicVolume()
         {
             if (musicSource != null)
             {
-                musicSource.volume = GetEffectiveMusicVolume();
+                musicSource.volume = Mathf.Clamp01(GetTargetMusicVolume() * musicFadeFactor);
             }
         }
 
@@ -194,6 +344,14 @@ namespace MenakSopal.Audio
 
             AudioClip clip = group.GetRandomClip();
             if (clip == null) return;
+
+            if (group.duckMusic)
+            {
+                float holdDuration = group.duckHoldDuration > 0f
+                    ? group.duckHoldDuration
+                    : Mathf.Max(0.15f, clip.length * 0.70f);
+                DuckMusicTemporarily(group.duckVolumeMultiplier, holdDuration);
+            }
 
             AudioSource source = GetAvailableSfxSource();
 
@@ -306,42 +464,47 @@ namespace MenakSopal.Audio
 
         private IEnumerator FadeOutMusic(float duration)
         {
-            float startVolume = musicSource.volume;
+            float startFade = musicFadeFactor;
             if (duration > 0.001f && musicSource.isPlaying)
             {
                 for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
                 {
-                    musicSource.volume = Mathf.Lerp(startVolume, 0f, t / duration);
+                    musicFadeFactor = Mathf.Lerp(startFade, 0f, t / duration);
+                    ApplyMusicVolume();
                     yield return null;
                 }
             }
             musicSource.Stop();
-            musicSource.volume = 0f;
+            musicFadeFactor = 0f;
+            ApplyMusicVolume();
             musicFadeCoroutine = null;
         }
 
         private IEnumerator CrossFadeMusic(AudioClip newClip, float duration)
         {
-            float startVolume = musicSource.volume;
-            float targetVolume = GetEffectiveMusicVolume();
+            float startFade = musicFadeFactor;
 
             // Fade Out
             if (musicSource.isPlaying && duration > 0.001f)
             {
                 for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
                 {
-                    musicSource.volume = Mathf.Lerp(startVolume, 0, t / duration);
+                    musicFadeFactor = Mathf.Lerp(startFade, 0f, t / duration);
+                    ApplyMusicVolume();
                     yield return null;
                 }
             }
 
             musicSource.Stop();
             musicSource.clip = newClip;
+            currentTrackGain = ResolveTrackGain(newClip);
 
             // CRITICAL: Ensure it is active AND enabled before Play()
             musicSource.gameObject.SetActive(true);
             musicSource.enabled = true;
 
+            musicFadeFactor = 0f;
+            ApplyMusicVolume();
             musicSource.Play();
 
             // Fade In
@@ -349,11 +512,13 @@ namespace MenakSopal.Audio
             {
                 for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
                 {
-                    musicSource.volume = Mathf.Lerp(0, targetVolume, t / duration);
+                    musicFadeFactor = Mathf.Lerp(0f, 1f, t / duration);
+                    ApplyMusicVolume();
                     yield return null;
                 }
             }
-            musicSource.volume = targetVolume;
+            musicFadeFactor = 1f;
+            ApplyMusicVolume();
             musicFadeCoroutine = null;
         }
     }

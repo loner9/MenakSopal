@@ -170,6 +170,18 @@ public class NPCInteractionSystem : MonoBehaviour
     void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneChanged;
+        if (instance == this && AudioSystem.Instance != null)
+        {
+            AudioSystem.Instance.ClearMusicDuckState("dialogue");
+        }
+    }
+
+    void OnDestroy()
+    {
+        if (instance == this && AudioSystem.Instance != null)
+        {
+            AudioSystem.Instance.ClearMusicDuckState("dialogue");
+        }
     }
 
     private void OnSceneChanged(Scene arg0, LoadSceneMode arg1)
@@ -400,6 +412,10 @@ public class NPCInteractionSystem : MonoBehaviour
         currentDialogue = dialogueData;
         currentDialogueIndex = 0;
         isInDialogue = true;
+        if (AudioSystem.Instance != null)
+        {
+            AudioSystem.Instance.SetMusicDuckState("dialogue", 0.55f);
+        }
 
         // Clear any previously queued flags from previous dialogue
         queuedFlagsToAdd.Clear();
@@ -678,6 +694,10 @@ public class NPCInteractionSystem : MonoBehaviour
         currentDialogue = dialogueData;
         currentDialogueIndex = specificEntryIndex >= 0 ? specificEntryIndex : 0;
         isInDialogue = true;
+        if (AudioSystem.Instance != null)
+        {
+            AudioSystem.Instance.SetMusicDuckState("dialogue", 0.55f);
+        }
 
         // Clear any previously queued flags from previous dialogue
         queuedFlagsToAdd.Clear();
@@ -797,6 +817,10 @@ public class NPCInteractionSystem : MonoBehaviour
         isTyping = false;
         isShowingChoices = false;
         waitingForChoiceResponse = false;
+        if (AudioSystem.Instance != null)
+        {
+            AudioSystem.Instance.ClearMusicDuckState("dialogue");
+        }
         currentDialogueEntry = null;
         currentDialogueIndex = 0;
         hasPendingNavigation = false;
@@ -823,6 +847,10 @@ public class NPCInteractionSystem : MonoBehaviour
 
         isInDialogue = false;
         currentDialogueIndex = 0;
+        if (AudioSystem.Instance != null)
+        {
+            AudioSystem.Instance.ClearMusicDuckState("dialogue");
+        }
 
         // Stop any typing animation
         if (typingCoroutine != null)
